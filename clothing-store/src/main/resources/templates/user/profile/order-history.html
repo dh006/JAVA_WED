@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ATELIER | BST MỚI 2024</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f9f9f9;
+      }
+    </style>
+  </head>
+
+  <body class="bg-surface text-on-surface">
+    <!-- ✅ NAVBAR -->
+    <div th:replace="fragments/user/navbar :: navbar"></div>
+
+    <!-- Main Content Canvas -->
+    <main class="pt-32 pb-24 px-8 max-w-[1440px] mx-auto min-h-screen">
+      <!-- Header Section: Editorial Spacing -->
+      <header class="mb-20">
+        <h1
+          class="text-[3.5rem] font-semibold tracking-[-0.04em] leading-none mb-4"
+        >
+          Order History
+        </h1>
+        <p class="text-neutral-500 max-w-md font-body leading-relaxed">
+          Review your past acquisitions and track current shipments from The
+          Digital Atelier.
+        </p>
+      </header>
+      <!-- Orders Table/List: Bento-inspired Tonal Layout -->
+      <div class="space-y-4">
+        <!-- Order Item 1 -->
+        <div
+          class="group bg-surface-container-lowest p-8 flex flex-col md:flex-row md:items-center justify-between gap-8 transition-all duration-500 hover:bg-surface-container-high"
+        >
+          <div class="flex flex-col md:flex-row gap-8 md:gap-16">
+            <div>
+              <span
+                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
+                >Order ID</span
+              >
+              <span class="text-lg font-medium tracking-tight">#AT-10294</span>
+            </div>
+            <div>
+              <span
+                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
+                >Date</span
+              >
+              <span class="text-lg font-medium tracking-tight"
+                >Oct 24, 2023</span
+              >
+            </div>
+            <div>
+              <span
+                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
+                >Total Amount</span
+              >
+              <span class="text-lg font-medium tracking-tight">$1,450.00</span>
+            </div>
+            <div>
+              <span
+                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
+                >Status</span
+              >
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                <span class="text-xs uppercase tracking-widest font-semibold"
+                  >Delivered</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-6">
+            <div class="flex -space-x-4">
+              <img
+                class="w-12 h-16 object-cover grayscale hover:grayscale-0 transition-all duration-500"
+                data-alt="High-end minimal tailored jacket"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjv2YWA7teMKfVMBSMev-lLcLyIURodJB2STFZGnLAnfCYdfrG4D1t-P6ygAxbX2vv8cB3UAfqurV1RYJ_LXvlwEQmDsUmiEM_ZZXhGTKfc_GVh7s4q-3Sq59IR_FAHqhVyfQJZiRbX090o4qqFHMBwXssqu8fTCbgEfjPzS3wmNRBrGlMdv3EGVcvSw1dXYpRtbKCmhTxBHwEUWg-mJVRkmSWV1-3EqQPdnIr9VqznQYRbcpkIJjT06IOeP4Y3LxS3TaKjHrFmw"
+              />
+              <img
+                class="w-12 h-16 object-cover grayscale hover:grayscale-0 transition-all duration-500"
+                data-alt="Luxury leather footwear details"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5_ovLkENYjNdupzgEnLDV7Cx9avBd3UnD6dc9tlWXK7oHB8IJg9h40jKX4zpKJ-LnRIy6oLVRrZ0xNfVNRvKPThxYeMZ_0Zt_LsyZie2BPJ1PpjSURe68iY1vj5Z2_PqTZ_NnbF2lsuKN_K_NoQ8Hs2ivrsiLXvhmb6rl0flNX-6tfej7SgqR1omAfBvGYkooPcepar01TBafBMEsEliVzqTXYGpoL9WX4Bt_P2D6MYpBaXDn2wmxz79PYflTq2_TN9dDeXRjZQ"
+              />
+            </div>
+            <button
+              class="px-6 py-3 bg-primary text-on-primary text-[10px] uppercase tracking-[0.15em] font-bold rounded-sm hover:opacity-90 transition-opacity"
+            >
+              View Details
+            </button>
+          </div>
+        </div>
+        <!-- Order Item 2 -->
+        <div
+          class="group bg-surface-container-lowest p-8 flex flex-col md:flex-row md:items-center justify-between gap-8 transition-all duration-500 hover:bg-surface-container-high"
+        >
+          <div class="flex flex-col md:flex-row gap-8 md:gap-16">
+            <div>
+              <span
+                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
+                >Order ID</span
+              >
+              <span class="text-lg font-medium tracking-tight">#AT-10312</span>
+            </div>
+            <div>
+              <span
+                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
+                >Date</span
+              >
+              <span class="text-lg font-medium tracking-tight"
+                >Nov 12, 2023</span
+              >
+            </div>
+            <div>
+              <span
+                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
+                >Total Amount</span
+              >
+              <span class="text-lg font-medium tracking-tight">$890.00</span>
+            </div>
+            <div>
+              <span
+                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
+                >Status</span
+              >
+              <div class="flex items-center gap-2 text-primary-container">
+                <span
+                  class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"
+                ></span>
+                <span class="text-xs uppercase tracking-widest font-semibold"
+                  >In Transit</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-6">
+            <div class="flex">
+              <img
+                class="w-12 h-16 object-cover grayscale hover:grayscale-0 transition-all duration-500"
+                data-alt="Editorial fashion photography silk scarf"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_wZRhxlUSHQ06R4kcFMLsKV10OnIVtRvgkBHksofZDPjdJC_kkI_1cumx9LFOtFSeWbwdzJIk84gzpM-J5NEs1DsuDDfk7_YTqpSU3fWlNoFCvIbMsJxgnIJiUTHISb7K_Ch1vBYrF44_Rlwti4Eq_hOEFewQoaihQ7OkN-Jc5kPAUprfvismTkg3POE7YA1her3E9PDtuAc_2LaTEVTCkjGHMb0d6dUNAnP-SM__zAuTgiNtdyQLdn4YTu70rNV_bCS-hF_Jag"
+              />
+            </div>
+            <button
+              class="px-6 py-3 bg-primary text-on-primary text-[10px] uppercase tracking-[0.15em] font-bold rounded-sm hover:opacity-90 transition-opacity"
+            >
+              View Details
+            </button>
+          </div>
+        </div>
+        <!-- Order Item 3 -->
+        <div
+          class="group bg-surface-container-lowest p-8 flex flex-col md:flex-row md:items-center justify-between gap-8 transition-all duration-500 hover:bg-surface-container-high"
+        >
+          <div class="flex flex-col md:flex-row gap-8 md:gap-16">
+            <div>
+              <span
+                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
+                >Order ID</span
+              >
+              <span class="text-lg font-medium tracking-tight">#AT-10405</span>
+            </div>
+            <div>
+              <span
+                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
+                >Date</span
+              >
+              <span class="text-lg font-medium tracking-tight"
+                >Dec 01, 2023</span
+              >
+            </div>
+            <div>
+              <span
+                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
+                >Total Amount</span
+              >
+              <span class="text-lg font-medium tracking-tight">$2,100.00</span>
+            </div>
+            <div>
+              <span
+                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
+                >Status</span
+              >
+              <div class="flex items-center gap-2 text-outline">
+                <span
+                  class="w-1.5 h-1.5 rounded-full bg-outline-variant"
+                ></span>
+                <span class="text-xs uppercase tracking-widest font-semibold"
+                  >Processing</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-6">
+            <div class="flex -space-x-4">
+              <img
+                class="w-12 h-16 object-cover grayscale hover:grayscale-0 transition-all duration-500"
+                data-alt="Luxury sneakers editorial view"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDa_NKZP6vslGgW2Fw5ORJlQ3iSb_sGAxLYrMnZ3Vbhy7Y3ifSYqho7HMH7WFxaU-Mpj7wgDpDRK6MECXcDfmpo1SjI-eVQyS6D6AR_SmEf7N3InYHYS0KIHxdMZnvQ1foTxedIQ2GAc4PtHeyE_N_Xja7ILMubMj6FWHxrhStfn8ppztQDEjBBFR52e-c7aPgV57mtIYiANnSaGRzOTP8K5E7rlPr-vf3tyf6z1S2yulppR-70W9ECHE4-fbT1een_Etz-w_68w"
+              />
+              <img
+                class="w-12 h-16 object-cover grayscale hover:grayscale-0 transition-all duration-500"
+                data-alt="Minimalist luxury accessory"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSz7TAYsj1jHK1QFmAr4RB3Km9JmjAtVcM6YqRrv-pZ3lcRI89TyNB7l9lZPl-cZ7is2BnO7IjqI96Hmlbulc0pFtK06aRXsfoYu1UHPjc64q1huxcyfT8UvGFBnPO0zaLazgw8E_7VoVdqztcDEo0dKkveMCVul7Ep6hghhPfikMGZGnz5CJVa0IrLkcWtT0A9yNMF9RI_FksJeJ7xVe_jBD_wMDfGM6_XyXYry6tmqKWJ_YUNX7im0BYKSty3dq5RPZknBA8bg"
+              />
+            </div>
+            <button
+              onclick="window.location.href = '/order-detail'"
+              class="px-6 py-3 bg-primary text-on-primary text-[10px] uppercase tracking-[0.15em] font-bold rounded-sm hover:opacity-90 transition-opacity"
+            >
+              View Details
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Pagination/Navigation: Editorial Ghost Button -->
+      <div class="mt-12 flex justify-center">
+        <button
+          class="group flex items-center gap-4 text-[10px] uppercase tracking-[0.2em] font-bold text-neutral-400 hover:text-primary transition-colors"
+        >
+          <span>Show older orders</span>
+          <span
+            class="material-symbols-outlined text-sm transition-transform group-hover:translate-y-1"
+            >keyboard_arrow_down</span
+          >
+        </button>
+      </div>
+    </main>
+
+    <!-- ✅ FOOTER -->
+    <div th:replace="fragments/user/footer :: footer"></div>
+  </body>
+</html>

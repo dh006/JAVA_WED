@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ATELIER | BST MỚI 2024</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f9f9f9;
+      }
+    </style>
+  </head>
+
+  <body class="bg-surface text-on-surface">
+    <!-- ✅ NAVBAR -->
+    <div th:replace="fragments/user/navbar :: navbar"></div>
+    <main class="pt-24 pb-20 max-w-screen-2xl mx-auto px-8 md:px-16">
+      <!-- Product Detail Layout: Asymmetrical Bento Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <!-- Left: Hero Imagery (7/12) -->
+        <div class="lg:col-span-7 grid grid-cols-1 gap-6">
+          <!-- Ảnh đại diện chính -->
+          <div class="aspect-[4/5] bg-[#f0f0f0] overflow-hidden group relative flex items-center justify-center">
+            <span class="absolute text-[11px] text-gray-300 uppercase tracking-widest pointer-events-none select-none">No image</span>
+            <img
+              id="main-product-image"
+              th:alt="${product.name}"
+              class="w-full h-full object-cover transition-all duration-500 relative z-10"
+              th:src="${product.thumbnail != null and !product.thumbnail.isEmpty() ?
+                        (product.thumbnail.startsWith('http') ? product.thumbnail :
+                         (product.thumbnail.startsWith('/') ? product.thumbnail : '/' + product.thumbnail))
+                        : ''}"
+              onerror="this.style.display='none';"
+            />
+          </div>
+          <!-- Album ảnh phụ (static từ productImages) + gallery động theo màu -->
+          <div id="gallery-wrapper" class="grid grid-cols-4 gap-3">
+            <!-- Thumbnail chính -->
+            <div class="aspect-square bg-[#f0f0f0] overflow-hidden cursor-pointer border-2 border-black"
+                 onclick="switchMainImage(this)"
+                 th:data-src="${product.thumbnail != null and !product.thumbnail.isEmpty() ?
+                               (product.thumbnail.startsWith('http') ? product.thumbnail :
+                                (product.thumbnail.startsWith('/') ? product.thumbnail : '/' + product.thumbnail)) : ''}">
+              <img class="w-full h-full object-cover"
+                   th:src="${product.thumbnail != null and !product.thumbnail.isEmpty() ?
+                             (product.thumbnail.startsWith('http') ? product.thumbnail :
+                              (product.thumbnail.startsWith('/') ? product.thumbnail : '/' + product.thumbnail)) : ''}"
+                   th:alt="${product.name}"
+                   onerror="this.style.display='none';" />
+            </div>
+            <!-- Album ảnh phụ từ productImages -->
+            <div th:each="img : ${product.productImages}"
+                 class="aspect-square bg-[#f0f0f0] overflow-hidden cursor-pointer border-2 border-transparent hover:border-gray-400 transition-colors"
+                 onclick="switchMainImage(this)"
+                 th:data-src="${img.imageUrl != null ? (img.imageUrl.startsWith('http') ? img.imageUrl : (img.imageUrl.startsWith('/') ? img.imageUrl : '/' + img.imageUrl)) : ''}">
+              <img class="w-full h-full object-cover"
+                   th:src="${img.imageUrl != null ? (img.imageUrl.startsWith('http') ? img.imageUrl : (img.imageUrl.startsWith('/') ? img.imageUrl : '/' + img.imageUrl)) : ''}"
+                   th:alt="${product.name}"
+                   onerror="this.style.display='none';" />
+            </div>
+            <!-- Ảnh theo màu sẽ được JS inject vào đây khi chọn màu -->
+            <div id="color-gallery" class="contents"></div>
+          </div>
+        </div>
+
+        <!-- Right: Selection & Details (5/12) -->
+        <div class="lg:col-span-5 sticky top-24">
+          <div class="space-y-8">
+            <!-- Identity & Pricing -->
+            <div>
+              <span class="text-[10px] uppercase tracking-[0.3em] text-gray-400 font-bold block mb-2"
+                th:text="${product.category != null ? product.category.name : 'Atelier Archive'}">
+                Category
+              </span>
+              <h1 class="text-3xl font-semibold tracking-[-0.04em] mb-3" th:text="${product.name}">
+                Product Name
+              </h1>
+              <!-- Giá -->
+              <div class="flex items-baseline gap-3 mb-2">
+                <p class="text-2xl font-bold text-black"
+                   th:text="${product.pricePromotion != null and product.pricePromotion > 0 ?
+                     #numbers.formatInteger(product.pricePromotion, 0, 'POINT') + ' ₫' :
+                     #numbers.formatInteger(product.priceSell, 0, 'POINT') + ' ₫'}">
+                  0 ₫
+                </p>
+                <p th:if="${product.pricePromotion != null and product.pricePromotion > 0 and product.pricePromotion < product.priceSell}"
+                   class="text-base text-gray-400 line-through"
+                   th:text="${#numbers.formatInteger(product.priceSell, 0, 'POINT') + ' ₫'}">
+                </p>
+                <span th:if="${product.pricePromotion != null and product.pricePromotion > 0 and product.pricePromotion < product.priceSell}"
+                      class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider"
+                      th:text="'-' + ${#numbers.formatInteger((1 - product.pricePromotion / product.priceSell) * 100, 0, 'DEFAULT') + '%'}">
+                </span>
+              </div>
+              <p class="text-sm text-gray-500"
+                 th:if="${product.brand != null}"
+                 th:text="'Thương hiệu: ' + ${product.brand.name}">
+              </p>
+            </div>
+
+            <!-- Biến thể: mỗi attr = 1 màu với các size riêng -->
+            <div class="space-y-5" th:if="${not #lists.isEmpty(uniqueColors)}">
+
+              <!-- Data ảnh theo màu — đọc bởi JS -->
+              <script th:inline="javascript">
+                const COLOR_IMAGES = /*[[${colorImages}]]*/ {};
+              </script>
+
+              <!-- Chọn màu -->
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-500 mb-3">
+                  Màu sắc: <span id="selected-color-label" class="text-black"></span>
+                </p>
+                <div class="flex flex-wrap gap-2" id="color-buttons">
+                  <th:block th:each="color : ${uniqueColors}">
+                    <button type="button"
+                            th:text="${color}"
+                            th:data-color="${color}"
+                            onclick="selectColor(this)"
+                            class="color-btn px-4 py-2 border border-gray-200 text-[11px] uppercase tracking-wider hover:border-black transition-colors cursor-pointer">
+                    </button>
+                  </th:block>
+                </div>
+              </div>
+
+              <!-- Chọn size -->
+              <div id="size-section" class="hidden">
+                <p class="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-500 mb-3">
+                  Kích cỡ: <span id="selected-size-label" class="text-black"></span>
+                </p>
+                <div class="flex flex-wrap gap-2" id="size-buttons">
+                  <!-- Render tất cả attr dưới dạng data, JS sẽ lọc theo màu -->
+                  <th:block th:each="attr : ${expandedAttrs}">
+                    <button type="button"
+                            th:text="${attr.size}"
+                            th:data-color="${attr.color}"
+                            th:data-size="${attr.size}"
+                            th:data-stock="${attr.stock}"
+                            th:data-attr-id="${attr.attrId}"
+                            th:data-hover-img="${attr.hoverImg != null and !#strings.isEmpty(attr.hoverImg) ?
+                              (#strings.startsWith(attr.hoverImg, 'http') ? attr.hoverImg :
+                               (#strings.startsWith(attr.hoverImg, '/') ? attr.hoverImg : '/' + attr.hoverImg)) : ''}"
+                            onclick="selectSize(this)"
+                            class="size-btn hidden px-4 py-2.5 border border-gray-200 text-[11px] uppercase tracking-wider hover:border-black transition-colors cursor-pointer">
+                    </button>
+                  </th:block>
+                </div>
+              </div>
+
+              <!-- Stock hint -->
+              <p id="stock-hint" class="text-[11px] text-gray-400 hidden"></p>
+            </div>
+
+            <!-- Primary CTA -->
+            <a th:href="@{'/cart/add/' + ${product.id}}"
+               id="add-to-cart-btn"
+               class="block w-full py-5 bg-black text-white text-sm font-semibold uppercase tracking-[0.1em] text-center hover:bg-zinc-800 transition-all active:scale-[0.98]">
+              Thêm vào giỏ hàng
+            </a>
+
+            <!-- Mô tả sản phẩm -->
+            <div class="space-y-6 pt-6 border-t border-gray-100">
+              <div class="space-y-2" th:if="${product.descriptionShort != null and !product.descriptionShort.isBlank()}">
+                <h3 class="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-500">Mô tả ngắn</h3>
+                <p class="text-sm leading-[1.7] text-gray-600" th:text="${product.descriptionShort}"></p>
+              </div>
+              <div class="space-y-2" th:if="${product.descriptionFull != null and !product.descriptionFull.isBlank()}">
+                <h3 class="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-500">Mô tả chi tiết</h3>
+                <div class="text-sm leading-[1.7] text-gray-600" th:utext="${product.descriptionFull}"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sản phẩm liên quan -->
+      <section class="mt-24 py-16 border-t border-gray-100"
+               th:if="${relatedProducts != null and !relatedProducts.isEmpty()}">
+        <div class="flex items-center justify-between mb-10">
+          <h2 class="text-xl font-semibold tracking-[-0.03em] uppercase">Có thể bạn cũng thích</h2>
+          <a class="text-[11px] underline underline-offset-4 uppercase tracking-widest text-gray-400 hover:text-black transition-colors"
+             href="/shop">Xem tất cả</a>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+          <a th:each="p : ${relatedProducts}"
+             th:href="@{'/shop/detail/' + ${p.id}}"
+             class="group block">
+            <div class="relative aspect-[3/4] overflow-hidden bg-[#f5f5f5] mb-3">
+              <img
+                th:alt="${p.name}"
+                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                th:src="${p.thumbnail != null and !p.thumbnail.isEmpty() ?
+                  (p.thumbnail.startsWith('http') ? p.thumbnail : (p.thumbnail.startsWith('/') ? p.thumbnail : '/' + p.thumbnail)) : ''}"
+                onerror="this.style.display='none';"
+              />
+              <div th:if="${p.pricePromotion != null and p.pricePromotion > 0 and p.pricePromotion < p.priceSell}"
+                   class="absolute top-2 left-2 bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 uppercase">
+                Sale
+              </div>
+            </div>
+            <h3 class="text-[11px] uppercase tracking-[0.1em] mb-1 font-medium line-clamp-1" th:text="${p.name}">Product</h3>
+            <div class="flex items-center gap-2">
+              <p class="text-sm font-bold"
+                 th:text="${p.pricePromotion != null and p.pricePromotion > 0 ?
+                   #numbers.formatInteger(p.pricePromotion, 0, 'POINT') + ' ₫' :
+                   #numbers.formatInteger(p.priceSell, 0, 'POINT') + ' ₫'}">0 ₫</p>
+              <p th:if="${p.pricePromotion != null and p.pricePromotion > 0 and p.priceSell != null}"
+                 class="text-xs text-gray-400 line-through"
+                 th:text="${#numbers.formatInteger(p.priceSell, 0, 'POINT') + ' ₫'}"></p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Đánh giá sản phẩm -->
+      <section class="mt-16 py-16 border-t border-gray-100">
+        <h2 class="text-xl font-semibold tracking-[-0.03em] uppercase mb-10">Đánh giá từ khách hàng</h2>
+
+        <!-- Danh sách đánh giá -->
+        <div th:if="${reviews != null and !reviews.isEmpty()}" class="space-y-6 mb-12">
+          <div th:each="review : ${reviews}"
+               class="flex gap-4 pb-6 border-b border-gray-100 last:border-0">
+            <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-gray-400 text-[20px]">person</span>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-3 mb-1">
+                <span class="text-sm font-semibold" th:text="${review.user != null ? review.user.name : 'Khách hàng'}">Tên</span>
+                <div class="flex gap-0.5">
+                  <th:block th:each="i : ${#numbers.sequence(1, 5)}">
+                    <span class="material-symbols-outlined text-[14px]"
+                          th:classappend="${i <= review.rating} ? 'text-yellow-400' : 'text-gray-200'"
+                          style="font-variation-settings: 'FILL' 1">star</span>
+                  </th:block>
+                </div>
+                <span class="text-[11px] text-gray-400"
+                      th:text="${#temporals.format(review.createdAt, 'dd/MM/yyyy')}"></span>
+              </div>
+              <p class="text-sm text-gray-600 leading-relaxed" th:text="${review.comment}"></p>
+            </div>
+          </div>
+        </div>
+
+        <div th:if="${reviews == null or reviews.isEmpty()}"
+             class="text-center py-12 text-gray-400 text-sm italic mb-12">
+          Chưa có đánh giá nào. Hãy là người đầu tiên đánh giá sản phẩm này!
+        </div>
+
+        <!-- Form gửi đánh giá -->
+        <div class="bg-[#fafafa] p-8 rounded-2xl max-w-2xl">
+          <h3 class="text-sm font-bold uppercase tracking-widest mb-6">Viết đánh giá của bạn</h3>
+          <form th:action="@{'/reviews/add/' + ${product.id}}" method="post" class="space-y-4">
+            <!-- Rating -->
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-2">Đánh giá *</label>
+              <div class="flex gap-2" id="star-rating">
+                <th:block th:each="i : ${#numbers.sequence(1, 5)}">
+                  <button type="button" th:data-value="${i}"
+                          onclick="setRating(this)"
+                          class="star-btn w-8 h-8 flex items-center justify-center text-gray-300 hover:text-yellow-400 transition-colors">
+                    <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1">star</span>
+                  </button>
+                </th:block>
+              </div>
+              <input type="hidden" name="rating" id="rating-value" value="5" />
+            </div>
+            <!-- Comment -->
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-2">Nhận xét *</label>
+              <textarea name="comment" rows="4" required
+                        class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-black transition-colors resize-none"
+                        placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm này..."></textarea>
+            </div>
+            <button type="submit"
+                    class="bg-black text-white px-8 py-3 text-[11px] font-bold uppercase tracking-widest hover:bg-zinc-800 transition-colors">
+              Gửi đánh giá
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- ✅ FOOTER -->
+    <div th:replace="fragments/user/footer :: footer"></div>
+
+    <script>
+      // ===== Chuyển ảnh chính khi click thumbnail =====
+      function switchMainImage(thumb) {
+        const src = thumb.getAttribute('data-src');
+        if (!src) return;
+        const mainImg = document.getElementById('main-product-image');
+        mainImg.style.display = 'block';
+        mainImg.src = src;
+        document.querySelectorAll('[onclick="switchMainImage(this)"]').forEach(el => {
+          el.classList.remove('border-black');
+          el.classList.add('border-transparent');
+        });
+        thumb.classList.add('border-black');
+        thumb.classList.remove('border-transparent');
+      }
+
+      // ===== Star rating =====
+      function setRating(btn) {
+        const val = parseInt(btn.getAttribute('data-value'));
+        document.getElementById('rating-value').value = val;
+        document.querySelectorAll('.star-btn').forEach((b, i) => {
+          b.classList.toggle('text-yellow-400', i < val);
+          b.classList.toggle('text-gray-300', i >= val);
+        });
+      }
+      // Init stars to 5
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.star-btn').forEach(b => b.classList.add('text-yellow-400'));
+      });
+
+      // ===== Chọn màu =====
+      function selectColor(btn) {
+        const color = btn.getAttribute('data-color');
+        document.querySelectorAll('.color-btn').forEach(b => {
+          b.classList.remove('bg-black', 'text-white', 'border-black');
+          b.classList.add('border-gray-200');
+        });
+        btn.classList.add('bg-black', 'text-white', 'border-black');
+        btn.classList.remove('border-gray-200');
+        document.getElementById('selected-color-label').textContent = color;
+
+        // Cập nhật gallery ảnh theo màu
+        const images = (typeof COLOR_IMAGES !== 'undefined' && COLOR_IMAGES[color]) ? COLOR_IMAGES[color] : [];
+        if (images.length > 0) {
+          // Đổi ảnh chính
+          const mainImg = document.getElementById('main-product-image');
+          mainImg.style.display = 'block';
+          mainImg.src = images[0];
+
+          // Cập nhật thumbnail gallery
+          const gallery = document.getElementById('color-gallery');
+          if (gallery) {
+            gallery.innerHTML = '';
+            images.forEach((url, i) => {
+              const div = document.createElement('div');
+              div.className = 'aspect-square bg-[#f0f0f0] overflow-hidden cursor-pointer border-2 ' + (i === 0 ? 'border-black' : 'border-transparent hover:border-gray-400') + ' transition-colors';
+              div.setAttribute('data-src', url);
+              div.onclick = function() { switchMainImage(this); };
+              div.innerHTML = `<img src="${url}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`;
+              gallery.appendChild(div);
+            });
+            gallery.closest('div[id="gallery-wrapper"]') && gallery.closest('div[id="gallery-wrapper"]').classList.remove('hidden');
+            document.getElementById('gallery-wrapper').classList.remove('hidden');
+          }
+        }
+
+        // Hiện size section
+        const sizeSection = document.getElementById('size-section');
+        sizeSection.classList.remove('hidden');
+        document.getElementById('selected-size-label').textContent = '';
+        document.getElementById('stock-hint').classList.add('hidden');
+        document.querySelectorAll('.size-btn').forEach(b => {
+          b.classList.add('hidden');
+          b.classList.remove('bg-black', 'text-white', 'border-black');
+          b.classList.add('border-gray-200');
+        });
+        document.querySelectorAll(`.size-btn[data-color="${color}"]`).forEach(b => {
+          b.classList.remove('hidden');
+          const stock = parseInt(b.getAttribute('data-stock') || '0');
+          if (stock <= 0) {
+            b.classList.add('opacity-40', 'cursor-not-allowed');
+            b.disabled = true;
+          } else {
+            b.classList.remove('opacity-40', 'cursor-not-allowed');
+            b.disabled = false;
+          }
+        });
+      }
+
+      // ===== Chọn size =====
+      function selectSize(btn) {
+        if (btn.disabled) return;
+        document.querySelectorAll('.size-btn:not(.hidden)').forEach(b => {
+          b.classList.remove('bg-black', 'text-white', 'border-black');
+          b.classList.add('border-gray-200');
+        });
+        btn.classList.add('bg-black', 'text-white', 'border-black');
+        btn.classList.remove('border-gray-200');
+        const size = btn.getAttribute('data-size');
+        const stock = btn.getAttribute('data-stock');
+        const attrId = btn.getAttribute('data-attr-id');
+        document.getElementById('selected-size-label').textContent = size;
+        const hint = document.getElementById('stock-hint');
+        hint.classList.remove('hidden');
+        hint.textContent = parseInt(stock) > 0 ? `Còn ${stock} sản phẩm` : 'Hết hàng';
+        hint.className = `text-[11px] ${parseInt(stock) > 0 ? 'text-green-600' : 'text-red-400'}`;
+        const cartBtn = document.getElementById('add-to-cart-btn');
+        const baseHref = cartBtn.getAttribute('href').split('?')[0];
+        cartBtn.setAttribute('href', baseHref + '?attrId=' + attrId);
+      }
+    </script>
+  </body>
+</html>

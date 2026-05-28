@@ -1,0 +1,63 @@
+<div th:fragment="footer">
+  <footer class="bg-gray-100 border-t border-gray-200 mt-20">
+    <div
+      class="max-w-7xl mx-auto px-8 py-16 grid md:grid-cols-4 gap-10 text-sm"
+    >
+      <!-- Brand -->
+      <div>
+        <h2 class="font-bold text-gray-900 mb-4">ATELIER</h2>
+        <p class="text-gray-500 leading-relaxed">
+          Nơi hội tụ của sự tinh xảo và phong cách sống hiện đại.
+        </p>
+      </div>
+
+      <!-- Shop -->
+      <div>
+        <h4 class="font-semibold mb-4 text-gray-900">SHOP</h4>
+        <ul class="space-y-2 text-gray-500">
+          <li>
+            <a th:href="@{/shop}" class="hover:text-black">New Arrivals</a>
+          </li>
+          <li>
+            <a th:href="@{/shop}" class="hover:text-black">Collections</a>
+          </li>
+          <li><a th:href="@{/sale}" class="hover:text-black">Sale</a></li>
+        </ul>
+      </div>
+
+      <!-- Services -->
+      <div>
+        <h4 class="font-semibold mb-4 text-gray-900">CLIENT SERVICES</h4>
+        <ul class="space-y-2 text-gray-500">
+          <li><a th:href="@{/contact}" class="hover:text-black">Contact</a></li>
+          <li>
+            <a th:href="@{/shipping}" class="hover:text-black">Shipping</a>
+          </li>
+          <li><a th:href="@{/returns}" class="hover:text-black">Returns</a></li>
+        </ul>
+      </div>
+
+      <!-- Info -->
+      <div>
+        <h4 class="font-semibold mb-4 text-gray-900">INFORMATION</h4>
+        <ul class="space-y-2 text-gray-500">
+          <li><a th:href="@{/about}" class="hover:text-black">About</a></li>
+          <li><a th:href="@{/privacy}" class="hover:text-black">Privacy</a></li>
+          <li><a th:href="@{/terms}" class="hover:text-black">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom -->
+    <div
+      class="border-t border-gray-200 py-6 px-8 flex flex-col md:flex-row justify-between text-gray-400 text-sm"
+    >
+      <span>© 2026 ATELIER</span>
+
+      <div class="space-x-6">
+        <a href="#" class="hover:text-black">Instagram</a>
+        <a href="#" class="hover:text-black">Pinterest</a>
+      </div>
+    </div>
+  </footer>
+</div>

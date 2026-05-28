@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | ATELIER</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background: #fff;
+        overflow-x: hidden;
+      }
+
+      /* Tối ưu chiều cao màn hình cho Layout chia đôi */
+      .login-container {
+        min-height: calc(100vh - 64px); /* Trừ đi chiều cao navbar */
+      }
+
+      .login-image {
+        background-image: url("https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=2070&auto=format&fit=crop");
+        background-size: cover;
+        background-position: center;
+        filter: grayscale(100%);
+        transition: filter 0.5s ease;
+      }
+
+      .login-image:hover {
+        filter: grayscale(0%);
+      }
+
+      .form-control {
+        border-radius: 0;
+        border-color: #e5e7eb;
+        padding: 12px 0;
+        border-left: none;
+        border-right: none;
+        border-top: none;
+        transition: all 0.3s;
+      }
+
+      .form-control:focus {
+        box-shadow: none;
+        border-color: #000;
+      }
+
+      .btn-dark {
+        background: #000;
+        border: none;
+        border-radius: 0;
+        padding: 15px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        transition: all 0.3s;
+      }
+
+      .btn-dark:hover {
+        background: #333;
+        letter-spacing: 0.25em;
+      }
+
+      .divider {
+        position: relative;
+        text-align: center;
+        margin: 30px 0;
+      }
+
+      .divider::before {
+        content: "";
+        position: absolute;
+        width: 100%;
+        top: 50%;
+        left: 0;
+        border-top: 1px solid #f3f4f6;
+      }
+
+      .divider span {
+        background: #fff;
+        padding: 0 15px;
+        position: relative;
+        font-size: 10px;
+        text-transform: uppercase;
+        color: #9ca3af;
+        letter-spacing: 0.1em;
+      }
+
+      /* Hiệu ứng mượt cho các nút social */
+      .btn-social {
+        border-radius: 0;
+        border: 1px solid #e5e7eb;
+        font-size: 12px;
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.3s;
+      }
+
+      .btn-social:hover {
+        background: #f9f9f9;
+        border-color: #000;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div th:replace="fragments/user/navbar :: navbar"></div>
+
+    <main class="pt-16">
+      <div class="container-fluid p-0">
+        <div class="row g-0 login-container">
+          <div class="col-md-6 d-none d-md-block position-relative login-image">
+            <div
+              class="position-absolute bottom-10 left-10 p-5 text-white z-10"
+            >
+              <p class="text-xs uppercase tracking-[0.5em] mb-2">Editorial</p>
+              <h2 class="text-4xl font-light italic">
+                The Art of Curated Living
+              </h2>
+            </div>
+            <div class="absolute inset-0 bg-black/20"></div>
+          </div>
+
+          <div
+            class="col-md-6 d-flex align-items-center justify-content-center bg-white p-5"
+          >
+            <div class="w-full max-w-[400px]">
+              <div class="mb-10">
+                <h4 class="text-2xl font-bold tracking-tighter uppercase mb-2">
+                  Welcome Back
+                </h4>
+                <p class="text-gray-400 text-sm">
+                  Vui lòng đăng nhập để tiếp tục trải nghiệm cùng ATELIER.
+                </p>
+              </div>
+
+              <div
+                th:if="${error}"
+                class="mb-4 p-3 bg-red-50 text-red-600 text-xs text-center border border-red-100"
+                role="alert"
+              >
+                <span th:text="${error}"></span>
+              </div>
+
+              <div
+                th:if="${param.success}"
+                class="mb-4 p-3 bg-green-50 text-green-600 text-xs text-center border border-green-100"
+              >
+                Tài khoản đã được tạo thành công!
+              </div>
+
+              <form th:action="@{/login}" method="POST">
+                <div class="mb-6">
+                  <label
+                    class="block text-[10px] uppercase font-bold tracking-widest text-gray-400 mb-1"
+                    >Email Address</label
+                  >
+                  <input
+                    type="email"
+                    name="email"
+                    class="form-control w-full"
+                    placeholder="name@example.com"
+                    required
+                  />
+                </div>
+
+                <div class="mb-6">
+                  <div class="flex justify-between items-end mb-1">
+                    <label
+                      class="block text-[10px] uppercase font-bold tracking-widest text-gray-400"
+                      >Password</label
+                    >
+                    <a
+                      href="#"
+                      class="text-[10px] uppercase font-bold tracking-widest text-gray-400 hover:text-black no-underline"
+                      >Quên mật khẩu?</a
+                    >
+                  </div>
+                  <input
+                    type="password"
+                    name="password"
+                    class="form-control w-full"
+                    placeholder="••••••••"
+                    required
+                  />
+                </div>
+
+                <div class="flex items-center mb-8">
+                  <input
+                    type="checkbox"
+                    id="remember"
+                    class="w-4 h-4 border-gray-300 rounded-0 text-black focus:ring-black"
+                  />
+                  <label
+                    for="remember"
+                    class="ml-2 text-xs text-gray-500 uppercase tracking-wider cursor-pointer"
+                  >
+                    Ghi nhớ đăng nhập
+                  </label>
+                </div>
+
+                <button
+                  type="submit"
+                  class="btn btn-dark w-full mb-6 text-white"
+                >
+                  Đăng nhập
+                </button>
+              </form>
+
+              <div class="divider">
+                <span>Hoặc đăng nhập với</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 mb-10">
+                <button class="btn-social">
+                  <img
+                    src="https://www.svgrepo.com/show/475656/google-color.svg"
+                    loading="lazy"
+                    alt="google logo"
+                    class="w-4 h-4"
+                  />
+                  <span class="text-[10px] uppercase font-bold tracking-widest"
+                    >Google</span
+                  >
+                </button>
+                <button class="btn-social">
+                  <img
+                    src="https://www.svgrepo.com/show/475647/facebook-color.svg"
+                    loading="lazy"
+                    alt="fb logo"
+                    class="w-4 h-4"
+                  />
+                  <span class="text-[10px] uppercase font-bold tracking-widest"
+                    >Facebook</span
+                  >
+                </button>
+              </div>
+
+              <p
+                class="text-center text-xs text-gray-400 uppercase tracking-widest"
+              >
+                Chưa có tài khoản?
+                <a
+                  th:href="@{/register}"
+                  class="text-black font-bold no-underline border-b border-black ml-2"
+                  >Đăng ký ngay</a
+                >
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div th:replace="fragments/user/footer :: footer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

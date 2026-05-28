@@ -1,0 +1,168 @@
+<div th:fragment="navbar">
+  <nav
+    class="fixed top-0 w-full h-16 bg-white/90 backdrop-blur border-b border-gray-200 z-50"
+  >
+    <div
+      class="max-w-7xl mx-auto px-8 h-full flex items-center justify-between"
+    >
+      <a
+        th:href="@{/}"
+        class="text-xl font-bold tracking-widest text-gray-900 uppercase"
+      >
+        ATELIER
+      </a>
+
+      <div class="hidden md:flex space-x-10 text-sm font-medium">
+        <a
+          th:href="@{/}"
+          th:classappend="${activePage == 'home'} ? 'text-black border-b border-black pb-1' : 'text-gray-500 hover:text-black transition-colors'"
+        >
+          Home
+        </a>
+
+        <a
+          th:href="@{/shop}"
+          th:classappend="${activePage == 'shop'} ? 'text-black border-b border-black pb-1' : 'text-gray-500 hover:text-black transition-colors'"
+        >
+          Shop
+        </a>
+
+        <a
+          th:href="@{/sale}"
+          th:classappend="${activePage == 'sale'} ? 'text-black border-b border-black pb-1' : 'text-gray-500 hover:text-black transition-colors'"
+        >
+          Sale
+        </a>
+
+        <a
+          th:href="@{/about}"
+          th:classappend="${activePage == 'about'} ? 'text-black border-b border-black pb-1' : 'text-gray-500 hover:text-black transition-colors'"
+        >
+          About
+        </a>
+
+        <a
+          th:href="@{/policy}"
+          th:classappend="${activePage == 'policy'} ? 'text-black border-b border-black pb-1' : 'text-gray-500 hover:text-black transition-colors'"
+        >
+          Policy
+        </a>
+      </div>
+
+      <div class="flex items-center space-x-5">
+        <a th:href="@{/search}">
+          <span
+            class="material-symbols-outlined cursor-pointer hover:opacity-60 transition-opacity"
+          >
+            search
+          </span>
+        </a>
+
+        <a th:href="@{/contact}">
+          <span
+            class="material-symbols-outlined cursor-pointer hover:opacity-60 transition-opacity"
+          >
+            store
+          </span>
+        </a>
+
+        <div class="relative group flex items-center h-16">
+          <a
+            th:if="${session.currentUser == null}"
+            th:href="@{/login}"
+            class="flex items-center hover:opacity-60 transition-opacity"
+          >
+            <span class="material-symbols-outlined">person</span>
+          </a>
+
+          <div
+            th:unless="${session.currentUser == null}"
+            class="flex items-center h-full cursor-pointer"
+          >
+            <a
+              th:href="@{/profile}"
+              class="flex items-center hover:opacity-60 transition-opacity"
+            >
+              <span class="material-symbols-outlined">person</span>
+            </a>
+
+            <div
+              class="absolute right-0 top-full pt-0 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 translate-y-2 group-hover:translate-y-0 z-[60]"
+            >
+              <div
+                class="bg-white border border-zinc-100 shadow-xl py-4 px-6 min-w-[200px] rounded-sm mt-1"
+              >
+                <div class="mb-3 border-b border-zinc-50 pb-2">
+                  <p
+                    class="text-[9px] uppercase tracking-widest text-zinc-400 font-bold mb-1"
+                  >
+                    Chào mừng trở lại
+                  </p>
+                  <p
+                    class="text-sm font-bold text-black truncate"
+                    th:text="${session.currentUser.name}"
+                  >
+                    Tên người dùng
+                  </p>
+                </div>
+
+                <ul class="space-y-3">
+                  <li>
+                    <a
+                      th:href="@{/profile}"
+                      class="text-[11px] uppercase tracking-widest text-zinc-500 hover:text-black transition-colors flex items-center gap-2"
+                    >
+                      <span class="material-symbols-outlined text-sm"
+                        >account_circle</span
+                      >
+                      Trang cá nhân
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      th:href="@{/order-history}"
+                      class="text-[11px] uppercase tracking-widest text-zinc-500 hover:text-black transition-colors flex items-center gap-2"
+                    >
+                      <span class="material-symbols-outlined text-sm"
+                        >package_2</span
+                      >
+                      Đơn hàng của tôi
+                    </a>
+                  </li>
+
+                  <li class="pt-2 border-t border-zinc-50">
+                    <form th:action="@{/logout}" method="post">
+                      <button
+                        type="submit"
+                        class="w-full text-left text-[10px] uppercase tracking-widest font-black text-red-500 hover:text-red-700 transition-colors flex items-center gap-2"
+                      >
+                        <span class="material-symbols-outlined text-sm"
+                          >logout</span
+                        >
+                        Đăng xuất
+                      </button>
+                    </form>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative">
+          <a th:href="@{/cart}" class="relative">
+            <span
+              class="material-symbols-outlined cursor-pointer hover:opacity-60 transition-opacity"
+            >
+              shopping_bag
+            </span>
+            <span th:if="${session.cart != null and !session.cart.isEmpty()}"
+              class="absolute -top-1 -right-1 bg-black text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-bold"
+              th:text="${session.cart.size()}">
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>

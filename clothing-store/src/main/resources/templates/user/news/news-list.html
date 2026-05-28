@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ATELIER | The Journal</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0"
+      rel="stylesheet"
+    />
+
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #fcfcfc;
+        color: #1a1a1a;
+      }
+
+      /* Hiệu ứng hover cho hình ảnh */
+      .img-pan {
+        transition: transform 1.5s cubic-bezier(0.2, 1, 0.3, 1);
+      }
+      .group:hover .img-pan {
+        transform: scale(1.08);
+      }
+
+      /* Tinh chỉnh thanh cuộn */
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #d4d4d4;
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #000;
+      }
+
+      .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+
+  <body class="antialiased">
+    <div th:replace="fragments/user/navbar :: navbar"></div>
+
+    <main class="min-h-screen">
+      <section
+        class="relative h-[70vh] flex items-center justify-center overflow-hidden bg-zinc-50 border-b border-zinc-100"
+      >
+        <div class="absolute inset-0 z-0 opacity-40">
+          <img
+            class="w-full h-full object-cover grayscale"
+            alt="Abstract minimalist background"
+            src="https://images.unsplash.com/photo-1490312278390-ab6414f84c86?auto=format&fit=crop&q=80&w=2000"
+          />
+        </div>
+        <div class="relative z-10 text-center px-6">
+          <span
+            class="inline-block text-[10px] uppercase tracking-[0.5em] text-zinc-400 mb-6 font-bold"
+          >
+            Volume IV Edition
+          </span>
+          <h1
+            class="text-6xl md:text-8xl font-extrabold tracking-tighter text-black leading-none mb-8"
+          >
+            The Journal
+          </h1>
+          <p
+            class="max-w-xl mx-auto text-zinc-500 text-lg md:text-xl leading-relaxed font-light italic"
+          >
+            An editorial space dedicated to the intersection of architectural
+            form, conscious craftsmanship, and the art of living well.
+          </p>
+        </div>
+      </section>
+
+      <section class="max-w-7xl mx-auto px-6 md:px-12 py-32">
+        <div class="flex flex-col lg:flex-row gap-16 lg:gap-24 items-center">
+          <div
+            class="w-full lg:w-3/5 aspect-[16/10] lg:aspect-[4/5] bg-zinc-100 overflow-hidden rounded-2xl group relative shadow-2xl shadow-zinc-200"
+          >
+            <img
+              class="w-full h-full object-cover img-pan"
+              alt="Editorial fashion photography"
+              src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=1500"
+            />
+            <div
+              class="absolute top-8 left-8 bg-white/90 backdrop-blur px-4 py-1 rounded text-[9px] font-bold uppercase tracking-widest"
+            >
+              Featured Story
+            </div>
+          </div>
+
+          <div class="w-full lg:w-2/5">
+            <span
+              class="text-[10px] uppercase tracking-[0.3em] text-zinc-400 mb-6 block font-bold"
+              >Sustainability • 12 Min Read</span
+            >
+            <h2
+              class="text-4xl md:text-5xl font-bold tracking-tighter text-black mb-8 leading-[1.1]"
+            >
+              The Architecture of Fabric: A Study in Structural Linen
+            </h2>
+            <p class="text-zinc-500 text-lg leading-relaxed mb-10 font-light">
+              Exploring our latest collection through the lens of modernist
+              design principles, where materiality meets the human form in its
+              most essential state.
+            </p>
+            <a class="inline-flex items-center gap-4 group" href="/news-detail">
+              <span
+                class="text-xs uppercase tracking-[0.2em] font-black text-black border-b-2 border-black/10 pb-1 group-hover:border-black transition-all duration-300"
+              >
+                Read Narrative
+              </span>
+              <span
+                class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform"
+                >arrow_forward</span
+              >
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-zinc-50 py-32 border-y border-zinc-100">
+        <div class="max-w-7xl mx-auto px-6 md:px-12">
+          <div
+            class="flex flex-col md:flex-row justify-between items-start md:items-end mb-20 gap-8"
+          >
+            <div>
+              <h3 class="text-4xl font-bold tracking-tighter">
+                Recent Archives
+              </h3>
+              <p
+                class="text-zinc-400 text-sm mt-3 uppercase tracking-widest font-medium"
+              >
+                Curated perspectives on design and culture.
+              </p>
+            </div>
+            <div class="flex gap-3">
+              <button
+                class="px-6 py-2.5 text-[10px] uppercase tracking-widest font-bold bg-white border border-zinc-200 hover:border-black transition-all rounded-full shadow-sm"
+              >
+                Filter by Topic
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-16">
+            <div class="group cursor-pointer">
+              <div
+                class="aspect-[3/4] mb-8 overflow-hidden bg-zinc-200 rounded-xl relative shadow-sm"
+              >
+                <img
+                  class="w-full h-full object-cover img-pan"
+                  alt="Winter Collection Preview"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqTGdrEPCRiQFPed8HvzhXTW5_yNixsgTUZc0xkadwhhFUnE7vajF3PQW8Q79fU_soQroOEFCSkEHq78pCHg2gEB4M9Mtkm62GDHz4md1sMtQHP4R9-CIbESLTzun-vqN6nrLxWagf4s0wBPgd15-fvfWUVmsT6utVcHkDyPggOWdQ3dAtkyqnuQwJlYQeRSxver05j_rPKqqC-HJYGN5Ymjj0z5I0uqU9i0GJKp5YnNf2dl64QODCKD_He6-cOTQg-IB4yCWbOA"
+                />
+              </div>
+              <span
+                class="text-[9px] uppercase tracking-[0.3em] text-zinc-400 mb-4 block font-black"
+                >Collections</span
+              >
+              <h4
+                class="text-2xl font-bold text-black mb-4 tracking-tight group-hover:text-zinc-600 transition-colors leading-tight"
+              >
+                Monolith: Winter 2024 Collection Preview
+              </h4>
+              <p
+                class="text-zinc-500 text-sm leading-relaxed mb-6 line-clamp-2 font-light"
+              >
+                A deep dive into the silhouettes and textures defining our
+                upcoming seasonal exploration of heavyweight wool and raw silk.
+              </p>
+              <a
+                class="text-[10px] uppercase tracking-widest font-black text-black flex items-center gap-2 group/link"
+                href="#"
+              >
+                Explore
+                <span
+                  class="material-symbols-outlined text-sm group-hover/link:translate-x-1 transition-transform"
+                  >trending_flat</span
+                >
+              </a>
+            </div>
+
+            <div class="group cursor-pointer">
+              <div
+                class="aspect-[3/4] mb-8 overflow-hidden bg-zinc-200 rounded-xl shadow-sm"
+              >
+                <img
+                  class="w-full h-full object-cover img-pan"
+                  alt="Interior Design Studio"
+                  src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1000"
+                />
+              </div>
+              <span
+                class="text-[9px] uppercase tracking-[0.3em] text-zinc-400 mb-4 block font-black"
+                >Design</span
+              >
+              <h4
+                class="text-2xl font-bold text-black mb-4 tracking-tight group-hover:text-zinc-600 transition-colors leading-tight"
+              >
+                Space as a Second Skin: Studio Perspectives
+              </h4>
+              <p
+                class="text-zinc-500 text-sm leading-relaxed mb-6 line-clamp-2 font-light"
+              >
+                How our physical environment shapes our creative output and
+                sensory experience in the modern workspace.
+              </p>
+              <a
+                class="text-[10px] uppercase tracking-widest font-black text-black flex items-center gap-2 group/link"
+                href="#"
+              >
+                Explore
+                <span
+                  class="material-symbols-outlined text-sm group-hover/link:translate-x-1 transition-transform"
+                  >trending_flat</span
+                >
+              </a>
+            </div>
+
+            <div class="group cursor-pointer">
+              <div
+                class="aspect-[3/4] mb-8 overflow-hidden bg-zinc-200 rounded-xl shadow-sm"
+              >
+                <img
+                  class="w-full h-full object-cover img-pan"
+                  alt="Quiet Luxury Editorial"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCyl02e4bKeth5_swmEhyiBmiVFuKYmfxszKTxZX0KfrSZAtlAZMiIhwaLQz2Ht5UJAOb8RtCsH7HFIH17z417v7kyf5UmQWJcYOC3GCJQ0EMqXhMAywhHbq17SpWMRW5yRov0SAmrODw-TaybDTykYXhXmVURW7NFubpaGGHD5sV7ZsHT8Crg99urNdFl_YLoLMgB9f55Zi6RVR6pMLvDRmE5d-Wrjdm-C7K-6Iu8ONH4F_RGBOmCzGvWJD5S7EgZJ_JkhtF9HkQ"
+                />
+              </div>
+              <span
+                class="text-[9px] uppercase tracking-[0.3em] text-zinc-400 mb-4 block font-black"
+                >Editorial</span
+              >
+              <h4
+                class="text-2xl font-bold text-black mb-4 tracking-tight group-hover:text-zinc-600 transition-colors leading-tight"
+              >
+                The Longevity of Quiet Luxury
+              </h4>
+              <p
+                class="text-zinc-500 text-sm leading-relaxed mb-6 line-clamp-2 font-light"
+              >
+                Why investing in timeless design and high-quality materiality is
+                the ultimate statement of conscious consumption.
+              </p>
+              <a
+                class="text-[10px] uppercase tracking-widest font-black text-black flex items-center gap-2 group/link"
+                href="#"
+              >
+                Explore
+                <span
+                  class="material-symbols-outlined text-sm group-hover/link:translate-x-1 transition-transform"
+                  >trending_flat</span
+                >
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-24 flex justify-center">
+            <button
+              class="group relative px-16 py-5 bg-black text-white text-[10px] uppercase tracking-[0.3em] font-black hover:bg-zinc-800 transition-all rounded-sm overflow-hidden"
+            >
+              <span class="relative z-10">Load More Entries</span>
+              <div
+                class="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
+              ></div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-32 max-w-7xl mx-auto px-6 md:px-12">
+        <div
+          class="bg-black text-white py-24 px-8 rounded-[2.5rem] text-center relative overflow-hidden"
+        >
+          <div
+            class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none"
+          >
+            <div
+              class="absolute -top-24 -left-24 w-96 h-96 bg-zinc-400 rounded-full blur-[100px]"
+            ></div>
+          </div>
+
+          <div class="relative z-10">
+            <h2 class="text-4xl md:text-5xl font-bold tracking-tighter mb-6">
+              Stay informed on new editions.
+            </h2>
+            <p class="text-zinc-400 max-w-md mx-auto mb-12 text-lg font-light">
+              Join our mailing list for early access to collection launches and
+              editorial deep-dives.
+            </p>
+            <div class="flex flex-col md:flex-row max-w-lg mx-auto gap-3">
+              <input
+                class="flex-1 bg-zinc-900 border border-zinc-800 px-8 py-5 rounded-xl focus:ring-1 focus:ring-zinc-500 text-sm placeholder:text-zinc-600 outline-none transition-all"
+                placeholder="Your email address"
+                type="email"
+              />
+              <button
+                class="bg-white text-black px-10 py-5 rounded-xl text-[10px] uppercase tracking-widest font-black hover:bg-zinc-200 transition-all"
+              >
+                Subscribe
+              </button>
+            </div>
+            <p
+              class="mt-8 text-[9px] uppercase tracking-widest text-zinc-600 font-bold"
+            >
+              Privacy protected. Unsubscribe anytime.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div th:replace="fragments/user/footer :: footer"></div>
+  </body>
+</html>

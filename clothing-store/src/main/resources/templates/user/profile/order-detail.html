@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ATELIER | BST MỚI 2024</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f9f9f9;
+      }
+    </style>
+  </head>
+
+  <body class="bg-surface text-on-surface">
+    <!-- ✅ NAVBAR -->
+    <div th:replace="fragments/user/navbar :: navbar"></div>
+
+    <main class="pt-32 pb-24 px-8 max-w-screen-2xl mx-auto min-h-screen">
+      <!-- Header & Back Action -->
+      <div
+        class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6"
+      >
+        <div>
+          <button
+            class="group flex items-center gap-2 mb-6 text-on-surface-variant hover:text-primary transition-colors"
+          >
+            <span
+              class="material-symbols-outlined text-sm"
+              data-icon="arrow_back"
+              >arrow_back</span
+            >
+            <span
+              class="font-inter tracking-tight font-semibold uppercase text-[11px]"
+              >Back to Order History</span
+            >
+          </button>
+          <h1
+            class="text-4xl md:text-5xl font-bold tracking-[-0.04em] text-primary mb-2"
+          >
+            Order #AT-882910
+          </h1>
+          <p class="text-on-surface-variant font-inter text-sm">
+            Placed on October 24, 2024 • 14:32 GMT
+          </p>
+        </div>
+        <div class="flex gap-3">
+          <button
+            class="px-6 py-3 bg-surface-container-low text-primary text-[11px] font-semibold uppercase tracking-widest hover:bg-surface-container-high transition-colors"
+          >
+            Invoice PDF
+          </button>
+          <button
+            class="px-6 py-3 bg-primary text-on-primary text-[11px] font-semibold uppercase tracking-widest hover:opacity-90 transition-opacity"
+          >
+            Track Shipment
+          </button>
+        </div>
+      </div>
+      <!-- Order Journey Status -->
+      <div class="mb-16 bg-surface-container-low p-8 md:p-12">
+        <div class="relative flex justify-between">
+          <!-- Progress Line -->
+          <div
+            class="absolute top-4 left-0 w-full h-[1px] bg-outline-variant/30 z-0"
+          ></div>
+          <div class="absolute top-4 left-0 w-2/3 h-[1px] bg-primary z-0"></div>
+          <!-- Steps -->
+          <div class="relative z-10 flex flex-col items-center group">
+            <div
+              class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary mb-4 ring-8 ring-surface-container-low"
+            >
+              <span
+                class="material-symbols-outlined text-sm"
+                data-icon="check"
+                style="font-variation-settings: &quot;FILL&quot; 1"
+                >check</span
+              >
+            </div>
+            <span
+              class="text-[10px] font-bold uppercase tracking-widest text-primary"
+              >Confirmed</span
+            >
+            <span class="text-[9px] text-on-surface-variant mt-1">Oct 24</span>
+          </div>
+          <div class="relative z-10 flex flex-col items-center group">
+            <div
+              class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary mb-4 ring-8 ring-surface-container-low"
+            >
+              <span
+                class="material-symbols-outlined text-sm"
+                data-icon="check"
+                style="font-variation-settings: &quot;FILL&quot; 1"
+                >check</span
+              >
+            </div>
+            <span
+              class="text-[10px] font-bold uppercase tracking-widest text-primary"
+              >Processing</span
+            >
+            <span class="text-[9px] text-on-surface-variant mt-1">Oct 25</span>
+          </div>
+          <div class="relative z-10 flex flex-col items-center group">
+            <div
+              class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary mb-4 ring-8 ring-surface-container-low"
+            >
+              <span
+                class="material-symbols-outlined text-sm"
+                data-icon="local_shipping"
+                style="font-variation-settings: &quot;FILL&quot; 1"
+                >local_shipping</span
+              >
+            </div>
+            <span
+              class="text-[10px] font-bold uppercase tracking-widest text-primary"
+              >Shipped</span
+            >
+            <span class="text-[9px] text-on-surface-variant mt-1"
+              >In Transit</span
+            >
+          </div>
+          <div class="relative z-10 flex flex-col items-center group">
+            <div
+              class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface-variant mb-4 ring-8 ring-surface-container-low"
+            >
+              <span
+                class="material-symbols-outlined text-sm"
+                data-icon="inventory_2"
+                >inventory_2</span
+              >
+            </div>
+            <span
+              class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant"
+              >Delivered</span
+            >
+            <span class="text-[9px] text-on-surface-variant mt-1"
+              >Est. Oct 28</span
+            >
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-16">
+        <!-- Items List -->
+        <div class="lg:col-span-8">
+          <h3
+            class="text-[11px] font-bold uppercase tracking-[0.2em] mb-8 text-on-surface-variant"
+          >
+            Order Items (3)
+          </h3>
+          <div class="space-y-px">
+            <!-- Item 1 -->
+            <div
+              class="group flex flex-col md:flex-row gap-8 py-8 transition-colors"
+            >
+              <div
+                class="w-full md:w-40 aspect-[3/4] bg-surface-container-low overflow-hidden"
+              >
+                <img
+                  alt="Editorial studio shot of a tailored wool coat"
+                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  data-alt="Premium charcoal wool tailored long coat"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmZEMqQgGCBdc0uqKDlYJ2o0uakkTl5wAAaSAhrySNLohjDvNteecOR-A6oKhO9wdWsG6m-GlgAS-JKcY3Oos3r7lhOBNLawgwXt7ul5z7EGPGV1DeCUIl44vxkm7JOv-hwlLYxgepk7Y4APQEIeAhNLKtOHaJXuDxl6XxOkJADDi9l1O-2-_43PaNM5MVXGo4S9Em3nufOsSRwZHrLrPpxgI1TfHKZAFGdsqm-CypA2PHhjKfIQwb6nY8BtUekrUpReR863w1UA"
+                />
+              </div>
+              <div class="flex-1 flex flex-col justify-between py-2">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h4
+                      class="text-lg font-semibold tracking-tight text-primary"
+                    >
+                      Structured Wool Coat
+                    </h4>
+                    <p
+                      class="text-[11px] text-on-surface-variant uppercase tracking-widest mt-1"
+                    >
+                      Charcoal / Large
+                    </p>
+                  </div>
+                  <span class="font-semibold text-primary">$1,250.00</span>
+                </div>
+                <div class="flex justify-between items-end mt-4">
+                  <span class="text-[11px] text-on-surface-variant"
+                    >Quantity: 1</span
+                  >
+                  <button
+                    class="text-[10px] font-bold uppercase tracking-widest border-b border-outline-variant pb-0.5 hover:border-primary transition-colors"
+                  >
+                    Write Review
+                  </button>
+                </div>
+              </div>
+            </div>
+            <!-- Item 2 -->
+            <div
+              class="group flex flex-col md:flex-row gap-8 py-8 border-t border-outline-variant/10 transition-colors"
+            >
+              <div
+                class="w-full md:w-40 aspect-[3/4] bg-surface-container-low overflow-hidden"
+              >
+                <img
+                  alt="High-end leather handbag with gold hardware"
+                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  data-alt="Minimalist black leather structural handbag"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuAD-0YNk8XwX_L57tmYbQFLOBPHkAfWovEf7pF1ew1eFVSzYKe1ChwSUqTPCc0hfg3VXVYVg055pDQL_LuUTBkaCOxAd2ocEa5b4NGCzTy8ppLWUb8M3OyYZ789jufTMz4gxucbwEecJ2Z8ZSN5V5vrhzy_TjndJIFxpdpuBtZVYz8Ifto7hWlSmzkIotlqOERA-TNM7EHO9yQ6VTMg-NGQotu1QIwtMw1yBm4-GAIBLIi9TyMV3_PpeCLhnpti3_xzmx3sVowPHQ"
+                />
+              </div>
+              <div class="flex-1 flex flex-col justify-between py-2">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h4
+                      class="text-lg font-semibold tracking-tight text-primary"
+                    >
+                      Sculptural Leather Tote
+                    </h4>
+                    <p
+                      class="text-[11px] text-on-surface-variant uppercase tracking-widest mt-1"
+                    >
+                      Onyx / One Size
+                    </p>
+                  </div>
+                  <span class="font-semibold text-primary">$890.00</span>
+                </div>
+                <div class="flex justify-between items-end mt-4">
+                  <span class="text-[11px] text-on-surface-variant"
+                    >Quantity: 1</span
+                  >
+                  <button
+                    class="text-[10px] font-bold uppercase tracking-widest border-b border-outline-variant pb-0.5 hover:border-primary transition-colors"
+                  >
+                    Write Review
+                  </button>
+                </div>
+              </div>
+            </div>
+            <!-- Item 3 -->
+            <div
+              class="group flex flex-col md:flex-row gap-8 py-8 border-t border-outline-variant/10 transition-colors"
+            >
+              <div
+                class="w-full md:w-40 aspect-[3/4] bg-surface-container-low overflow-hidden"
+              >
+                <img
+                  alt="Studio shot of luxury perfume bottle on marble"
+                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  data-alt="Signature Atelier fragrance glass bottle"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcmdSxJwz-qLjU7nPrpV1MlmufnjQlHg-cHoqP6Kjeb_B6hA6UZ7UDQM2q-Kq3hu9w4DNNvLlCDvmNKUbDcxrCuRw927_IjkpidPOgDuX6XhNuMO-m7VQSdHZ6-QdXjLp6rzjVaStqm7_8t6Z9pZZyXokzbRX7QvlLJ3e2TzHPE0K9p768-0xPwo5HEcQ-8HUOjAcvHtS-vw96ZTS_-CELOZOHIpvmxgI6YtruOmgKASbqTyNZ-Er0YAoovzk0SbnhWYAUjAbqjw"
+                />
+              </div>
+              <div class="flex-1 flex flex-col justify-between py-2">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h4
+                      class="text-lg font-semibold tracking-tight text-primary"
+                    >
+                      Atelier No. 04 Fragrance
+                    </h4>
+                    <p
+                      class="text-[11px] text-on-surface-variant uppercase tracking-widest mt-1"
+                    >
+                      100ml / Limited Edition
+                    </p>
+                  </div>
+                  <span class="font-semibold text-primary">$210.00</span>
+                </div>
+                <div class="flex justify-between items-end mt-4">
+                  <span class="text-[11px] text-on-surface-variant"
+                    >Quantity: 1</span
+                  >
+                  <button
+                    class="text-[10px] font-bold uppercase tracking-widest border-b border-outline-variant pb-0.5 hover:border-primary transition-colors"
+                  >
+                    Write Review
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Summary and Details -->
+        <div class="lg:col-span-4 space-y-12">
+          <!-- Summary Card -->
+          <div class="bg-surface-container-low p-8">
+            <h3
+              class="text-[11px] font-bold uppercase tracking-[0.2em] mb-6 text-primary"
+            >
+              Order Summary
+            </h3>
+            <div class="space-y-4 text-sm">
+              <div class="flex justify-between">
+                <span class="text-on-surface-variant">Subtotal</span>
+                <span class="font-medium">$2,350.00</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-on-surface-variant">Shipping</span>
+                <span class="font-medium">Complimentary</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-on-surface-variant">Tax</span>
+                <span class="font-medium">$188.00</span>
+              </div>
+              <div
+                class="pt-4 border-t border-outline-variant/20 flex justify-between"
+              >
+                <span class="font-bold uppercase tracking-widest text-xs"
+                  >Total</span
+                >
+                <span class="text-xl font-bold">$2,538.00</span>
+              </div>
+            </div>
+          </div>
+          <!-- Info Grid -->
+          <div class="space-y-8">
+            <div>
+              <h4
+                class="text-[10px] font-bold uppercase tracking-[0.2em] mb-3 text-on-surface-variant"
+              >
+                Shipping Address
+              </h4>
+              <address
+                class="not-italic text-sm leading-relaxed text-on-surface"
+              >
+                Julianne V. Sterling<br />
+                4829 East Editorial Blvd, Suite 400<br />
+                New York, NY 10012<br />
+                United States
+              </address>
+            </div>
+            <div>
+              <h4
+                class="text-[10px] font-bold uppercase tracking-[0.2em] mb-3 text-on-surface-variant"
+              >
+                Billing Address
+              </h4>
+              <address
+                class="not-italic text-sm leading-relaxed text-on-surface"
+              >
+                Julianne V. Sterling<br />
+                4829 East Editorial Blvd, Suite 400<br />
+                New York, NY 10012<br />
+                United States
+              </address>
+            </div>
+            <div>
+              <h4
+                class="text-[10px] font-bold uppercase tracking-[0.2em] mb-3 text-on-surface-variant"
+              >
+                Payment Method
+              </h4>
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-10 h-6 bg-primary flex items-center justify-center rounded-[2px]"
+                >
+                  <span class="text-[8px] text-white font-bold tracking-tighter"
+                    >VISA</span
+                  >
+                </div>
+                <span class="text-sm">Visa ending in •••• 4492</span>
+              </div>
+            </div>
+          </div>
+          <!-- Help Link -->
+          <div class="pt-8 border-t border-outline-variant/20">
+            <p class="text-sm text-on-surface-variant mb-4">
+              Questions about your order?
+            </p>
+            <a
+              class="text-[11px] font-bold uppercase tracking-widest text-secondary hover:text-on-secondary-container transition-colors"
+              href="#"
+              >Contact Atelier Support</a
+            >
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- ✅ FOOTER -->
+    <div th:replace="fragments/user/footer :: footer"></div>
+  </body>
+</html>

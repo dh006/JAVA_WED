@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ATELIER | CURATED COLLECTION</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <style>
+      body { font-family: "Inter", sans-serif; background-color: #ffffff; color: #1a1a1a; }
+      .img-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0f0f0;
+        color: #ccc;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+    </style>
+  </head>
+
+  <body class="antialiased text-gray-900">
+    <div th:replace="~{fragments/user/navbar :: navbar}"></div>
+
+    <main class="pt-32 pb-32 max-w-[1920px] mx-auto px-6 md:px-12 lg:px-20">
+
+      <!-- Header -->
+      <header class="mb-16 flex flex-col md:flex-row justify-between items-end gap-8 border-b border-gray-100 pb-12">
+        <div class="max-w-2xl">
+          <span class="text-[10px] uppercase tracking-[0.3em] text-gray-400 font-bold mb-4 block">Seasonal Archive</span>
+          <h1 class="text-6xl md:text-8xl font-bold tracking-[-0.05em] leading-[0.85] mb-6">
+            CURATED <br />PIECES
+          </h1>
+          <p class="text-sm text-gray-400 mt-4"
+             th:text="${totalItems} + ' sản phẩm'">0 sản phẩm</p>
+        </div>
+        <p class="text-[13px] text-gray-500 max-w-sm leading-relaxed font-light italic">
+          "A selection of silhouettes that define the modern wardrobe."
+        </p>
+      </header>
+
+      <div class="flex flex-col lg:flex-row gap-12">
+
+        <!-- Sidebar lọc -->
+        <aside class="w-full lg:w-56 flex-shrink-0 space-y-10">
+
+          <!-- Lọc theo danh mục -->
+          <div>
+            <h3 class="text-[10px] uppercase tracking-[0.25em] font-bold text-gray-400 mb-4">Danh mục</h3>
+            <ul class="space-y-2">
+              <li>
+                <a href="/shop"
+                   class="text-[13px] hover:text-black transition-colors"
+                   th:classappend="${selectedCategory == null and selectedBrand == null} ? 'font-semibold text-black' : 'text-gray-500'">
+                  Tất cả
+                </a>
+              </li>
+              <li th:each="cat : ${categories}">
+                <a th:href="@{/shop(category=${cat.id})}"
+                   th:text="${cat.name}"
+                   class="text-[13px] hover:text-black transition-colors"
+                   th:classappend="${selectedCategory == cat.id} ? 'font-semibold text-black' : 'text-gray-500'">
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Lọc theo thương hiệu -->
+          <div>
+            <h3 class="text-[10px] uppercase tracking-[0.25em] font-bold text-gray-400 mb-4">Thương hiệu</h3>
+            <ul class="space-y-2">
+              <li th:each="b : ${brands}">
+                <a th:href="@{/shop(brand=${b.id})}"
+                   th:text="${b.name}"
+                   class="text-[13px] hover:text-black transition-colors"
+                   th:classappend="${selectedBrand == b.id} ? 'font-semibold text-black' : 'text-gray-500'">
+                </a>
+              </li>
+            </ul>
+          </div>
+
+        </aside>
+
+        <!-- Grid sản phẩm -->
+        <div class="flex-1 min-w-0">
+
+          <!-- Trống -->
+          <div th:if="${#lists.isEmpty(products)}"
+               class="py-32 text-center text-gray-400 italic text-sm">
+            Hiện chưa có sản phẩm nào trong bộ sưu tập này.
+          </div>
+
+          <!-- Grid -->
+          <div id="product-grid"
+               class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-6 gap-y-14">
+
+            <div th:each="product : ${products}"
+                 class="group relative"
+                 th:data-name="${product.name}"
+                 th:data-price="${product.priceSell}"
+                 th:data-img="${product.thumbnail != null ? (product.thumbnail.startsWith('/') ? product.thumbnail : '/' + product.thumbnail) : ''}">
+
+              <!-- Ảnh -->
+              <div class="relative bg-[#f5f5f5] overflow-hidden aspect-[3/4] mb-4">
+                <a th:href="@{'/shop/detail/' + ${product.id}}" class="block w-full h-full">
+                  <!-- Ảnh chính -->
+                  <img
+                    class="w-full h-full object-cover absolute inset-0 transition-opacity duration-700 group-hover:opacity-0"
+                    th:src="${product.thumbnail != null and !product.thumbnail.isEmpty() ?
+                              (product.thumbnail.startsWith('http') ? product.thumbnail :
+                               (product.thumbnail.startsWith('/') ? product.thumbnail : '/' + product.thumbnail))
+                              : ''}"
+                    th:alt="${product.name}"
+                    onerror="this.style.display='none';"
+                  />
+                  <!-- Ảnh hover (ảnh đầu trong album) -->
+                  <img
+                    th:if="${product.productImages != null and !product.productImages.isEmpty()}"
+                    class="w-full h-full object-cover absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+                    th:src="${product.productImages[0].imageUrl != null ?
+                              (product.productImages[0].imageUrl.startsWith('http') ? product.productImages[0].imageUrl :
+                               (product.productImages[0].imageUrl.startsWith('/') ? product.productImages[0].imageUrl : '/' + product.productImages[0].imageUrl))
+                              : ''}"
+                    th:alt="${product.name}"
+                    onerror="this.style.display='none';"
+                  />
+                  <!-- Placeholder text -->
+                  <span class="absolute inset-0 flex items-center justify-center text-[10px] text-gray-300 uppercase tracking-widest pointer-events-none select-none -z-10">No image</span>
+                </a>
+
+                <!-- Badge % Sale -->
+                <div th:if="${product.pricePromotion != null and product.pricePromotion > 0 and product.pricePromotion < product.priceSell}"
+                     class="absolute top-3 left-3 bg-red-500 text-white px-2 py-0.5 text-[9px] font-bold tracking-[0.1em] uppercase z-10">
+                  <span th:text="'-' + ${#numbers.formatInteger((1 - product.pricePromotion / product.priceSell) * 100, 0, 'DEFAULT') + '%'}">Sale</span>
+                </div>
+
+                <!-- Hover actions -->
+                <div class="absolute bottom-0 left-0 right-0 flex translate-y-full group-hover:translate-y-0 transition-transform duration-500 z-10">
+                  <a th:href="@{/wishlist/add/{id}(id=${product.id})}"
+                     class="flex-none w-12 bg-white text-black py-3.5 flex items-center justify-center hover:bg-gray-100 transition-colors border-r border-gray-100"
+                     title="Yêu thích">
+                    <span class="material-symbols-outlined text-[18px]">favorite_border</span>
+                  </a>
+                  <a th:href="@{'/shop/detail/' + ${product.id}}"
+                     class="flex-1 bg-black text-white py-3.5 text-[10px] uppercase tracking-[0.15em] font-bold flex items-center justify-center gap-1.5 hover:bg-zinc-800 transition-colors">
+                    <span class="material-symbols-outlined text-[15px]">shopping_bag</span>
+                    Xem chi tiết
+                  </a>
+                </div>
+              </div>
+
+              <!-- Info -->
+              <div class="space-y-1 px-0.5">
+                <div class="flex justify-between items-start gap-2">
+                  <a th:href="@{'/shop/detail/' + ${product.id}}"
+                     class="text-[12px] font-medium tracking-tight uppercase leading-tight hover:underline line-clamp-2"
+                     th:text="${product.name}">Product Name</a>
+                  <div class="text-right flex-shrink-0">
+                    <span class="text-[13px] font-bold block"
+                          th:text="${product.pricePromotion != null and product.pricePromotion > 0 ?
+                            #numbers.formatInteger(product.pricePromotion, 0, 'POINT') + ' ₫' :
+                            #numbers.formatInteger(product.priceSell, 0, 'POINT') + ' ₫'}">0 ₫</span>
+                    <span th:if="${product.pricePromotion != null and product.pricePromotion > 0 and product.pricePromotion < product.priceSell}"
+                          class="text-[10px] text-gray-400 line-through"
+                          th:text="${#numbers.formatInteger(product.priceSell, 0, 'POINT') + ' ₫'}"></span>
+                  </div>
+                </div>
+                <p class="text-[10px] text-gray-400 uppercase tracking-widest font-light"
+                   th:text="${product.brand != null ? product.brand.name : 'Atelier Archive'}">Brand</p>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Phân trang -->
+          <div th:if="${totalPages > 1}"
+               class="mt-20 flex items-center justify-center gap-2">
+
+            <!-- Prev -->
+            <a th:if="${currentPage > 0}"
+               th:href="@{/shop(page=${currentPage - 1}, category=${selectedCategory}, brand=${selectedBrand}, keyword=${keyword})}"
+               class="w-10 h-10 flex items-center justify-center border border-gray-200 text-sm hover:border-black hover:bg-black hover:text-white transition-all">
+              ‹
+            </a>
+            <span th:if="${currentPage == 0}"
+                  class="w-10 h-10 flex items-center justify-center border border-gray-100 text-gray-300 text-sm cursor-not-allowed">
+              ‹
+            </span>
+
+            <!-- Số trang -->
+            <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+              <a th:if="${i != currentPage}"
+                 th:href="@{/shop(page=${i}, category=${selectedCategory}, brand=${selectedBrand}, keyword=${keyword})}"
+                 th:text="${i + 1}"
+                 class="w-10 h-10 flex items-center justify-center border border-gray-200 text-sm hover:border-black transition-all">
+              </a>
+              <span th:if="${i == currentPage}"
+                    th:text="${i + 1}"
+                    class="w-10 h-10 flex items-center justify-center border border-black bg-black text-white text-sm font-bold">
+              </span>
+            </th:block>
+
+            <!-- Next -->
+            <a th:if="${currentPage < totalPages - 1}"
+               th:href="@{/shop(page=${currentPage + 1}, category=${selectedCategory}, brand=${selectedBrand}, keyword=${keyword})}"
+               class="w-10 h-10 flex items-center justify-center border border-gray-200 text-sm hover:border-black hover:bg-black hover:text-white transition-all">
+              ›
+            </a>
+            <span th:if="${currentPage >= totalPages - 1}"
+                  class="w-10 h-10 flex items-center justify-center border border-gray-100 text-gray-300 text-sm cursor-not-allowed">
+              ›
+            </span>
+
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <div th:replace="~{fragments/user/footer :: footer}"></div>
+  </body>
+</html>

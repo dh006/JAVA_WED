@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Thêm Banner - Atelier Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: 'Be Vietnam Pro', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
+    .sidebar-link { display:flex; align-items:center; gap:12px; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; transition:all .2s; }
+    .sidebar-link.active { background:#eef2ff; color:#4f46e5; }
+    .sidebar-link:not(.active) { color:#6b7280; }
+    .sidebar-link:not(.active):hover { background:#f3f4f6; color:#111827; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+<aside class="fixed left-0 top-0 bottom-0 w-64 z-40 bg-white border-r border-gray-100 flex flex-col">
+  <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
+    <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center"><span class="material-symbols-outlined text-white text-[18px]">storefront</span></div>
+    <div><h1 class="text-sm font-bold text-gray-900">Atelier Admin</h1><p class="text-[10px] text-gray-400">Quản trị cửa hàng</p></div>
+  </div>
+  <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
+    <a th:href="@{/admin/dashboard}" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Tổng quan</span></a>
+    <div class="pt-4 pb-1 px-4"><p class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">Kho hàng</p></div>
+    <a th:href="@{/admin/products}" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span>Sản phẩm</span></a>
+    <a th:href="@{/admin/categories}" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">category</span><span>Danh mục</span></a>
+    <a th:href="@{/admin/brands}" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">sell</span><span>Thương hiệu</span></a>
+    <div class="pt-4 pb-1 px-4"><p class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">Bán hàng</p></div>
+    <a th:href="@{/admin/orders}" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Đơn hàng</span></a>
+    <a th:href="@{/admin/users}" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">group</span><span>Khách hàng</span></a>
+    <div class="pt-4 pb-1 px-4"><p class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">Nội dung</p></div>
+    <a th:href="@{/admin/banners}" class="sidebar-link active"><span class="material-symbols-outlined text-[20px]">photo_library</span><span>Banner</span></a>
+  </nav>
+  <div class="px-3 py-4 border-t border-gray-100"><a href="/" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">open_in_new</span><span>Xem trang web</span></a></div>
+</aside>
+<header class="fixed top-0 right-0 left-64 h-16 z-30 bg-white border-b border-gray-100 flex items-center justify-between px-6">
+  <div class="flex items-center gap-2 flex-1 max-w-sm">
+    <span class="material-symbols-outlined text-gray-400 text-[20px]">search</span>
+    <input type="text" placeholder="Tìm kiếm..." class="bg-transparent border-none focus:ring-0 text-sm w-full text-gray-700 placeholder:text-gray-400 outline-none"/>
+  </div>
+  <div class="flex items-center gap-3">
+    <button class="relative p-2 rounded-lg hover:bg-gray-100 transition-colors"><span class="material-symbols-outlined text-gray-600 text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span></button>
+    <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors">
+      <div class="w-7 h-7 bg-indigo-100 rounded-full flex items-center justify-center"><span class="material-symbols-outlined text-indigo-600 text-[16px]">person</span></div>
+      <span class="text-sm font-medium text-gray-700">Admin</span>
+    </div>
+  </div>
+</header>
+<main class="ml-64 pt-16 min-h-screen bg-gray-50">
+  <div class="p-8 max-w-2xl">
+    <div class="flex items-center gap-3 mb-6">
+      <a th:href="@{/admin/banners}" class="p-2 rounded-lg hover:bg-gray-200 transition-colors">
+        <span class="material-symbols-outlined text-gray-600 text-[20px]">arrow_back</span>
+      </a>
+      <div>
+        <div class="flex items-center gap-2 text-xs text-gray-400 mb-1">
+          <a th:href="@{/admin/dashboard}" class="hover:text-gray-600">Tổng quan</a><span>/</span>
+          <a th:href="@{/admin/banners}" class="hover:text-gray-600">Banner</a><span>/</span>
+          <span class="text-gray-600">Thêm mới</span>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-900">Thêm banner mới</h2>
+      </div>
+    </div>
+
+    <form th:action="@{/admin/banners/save}" th:object="${banner}" method="post" class="space-y-5">
+      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 space-y-5">
+        <!-- Preview area -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Hình ảnh banner</label>
+          <div id="previewArea" class="w-full h-40 rounded-lg bg-gray-100 border-2 border-dashed border-gray-200 flex items-center justify-center overflow-hidden mb-3">
+            <div id="previewPlaceholder" class="text-center">
+              <span class="material-symbols-outlined text-gray-300 text-[40px] block">add_photo_alternate</span>
+              <p class="text-xs text-gray-400 mt-1">Nhập URL ảnh bên dưới để xem trước</p>
+            </div>
+            <img id="previewImg" class="w-full h-full object-cover hidden"/>
+          </div>
+          <input type="text" th:field="*{imageUrl}" id="imageUrlInput"
+                 placeholder="https://example.com/banner.jpg"
+                 class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"/>
+          <p class="text-xs text-gray-400 mt-1">Nhập URL hình ảnh banner (khuyến nghị: 1920x600px)</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Tiêu đề banner <span class="text-red-500">*</span></label>
+          <input type="text" th:field="*{title}" required
+                 placeholder="Ví dụ: Sale mùa hè 2024"
+                 class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"/>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Liên kết (URL đích)</label>
+          <input type="text" th:field="*{linkUrl}"
+                 placeholder="https://example.com/sale"
+                 class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"/>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Vị trí hiển thị</label>
+            <select th:field="*{position}" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+              <option value="home_hero">Trang chủ - Hero</option>
+              <option value="home_mid">Trang chủ - Giữa trang</option>
+              <option value="sidebar">Thanh bên</option>
+              <option value="popup">Popup</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Thứ tự hiển thị</label>
+            <input type="number" th:field="*{sortOrder}" value="0" min="0"
+                   class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Trạng thái</label>
+          <div class="flex gap-4">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" th:field="*{status}" value="1" class="text-indigo-600 focus:ring-indigo-500"/>
+              <span class="text-sm text-gray-700">Hiển thị</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" th:field="*{status}" value="0" class="text-indigo-600 focus:ring-indigo-500"/>
+              <span class="text-sm text-gray-700">Ẩn</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+          <span class="material-symbols-outlined text-[18px]">save</span>Lưu banner
+        </button>
+        <a th:href="@{/admin/banners}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-gray-700 text-sm font-medium rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">Hủy</a>
+      </div>
+    </form>
+  </div>
+</main>
+<script>
+  document.getElementById('imageUrlInput').addEventListener('input', function() {
+    const img = document.getElementById('previewImg');
+    const placeholder = document.getElementById('previewPlaceholder');
+    if (this.value) {
+      img.src = this.value;
+      img.classList.remove('hidden');
+      placeholder.classList.add('hidden');
+    } else {
+      img.classList.add('hidden');
+      placeholder.classList.remove('hidden');
+    }
+  });
+</script>
+</body>
+</html>

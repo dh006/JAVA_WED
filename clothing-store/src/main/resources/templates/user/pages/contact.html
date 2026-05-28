@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ATELIER | Contact Us</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #fcfcfc;
+        color: #1a1a1a;
+      }
+
+      /* Hiệu ứng input tập trung */
+      .input-underlined {
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid #e5e7eb;
+        transition: all 0.4s ease;
+      }
+      .input-underlined:focus {
+        border-bottom-color: #000;
+        box-shadow: none;
+        padding-left: 8px;
+      }
+
+      /* Nút bấm Premium */
+      .btn-premium {
+        position: relative;
+        overflow: hidden;
+        transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+      }
+      .btn-premium:hover {
+        letter-spacing: 0.3em;
+        background-color: #000;
+        color: #fff;
+      }
+
+      /* Google Maps Grayscale Filter - Giữ bản đồ tông xuyệt tông với web */
+      .map-wrapper {
+        filter: grayscale(1) contrast(1.1) opacity(0.8);
+        transition: all 0.7s ease;
+      }
+      .map-wrapper:hover {
+        filter: grayscale(0) contrast(1) opacity(1);
+      }
+    </style>
+  </head>
+
+  <body class="antialiased">
+    <div th:replace="fragments/user/navbar :: navbar"></div>
+
+    <main class="pt-40 pb-32">
+      <header class="max-w-7xl mx-auto px-6 md:px-12 mb-32">
+        <div
+          class="flex flex-col md:flex-row md:items-end justify-between gap-8"
+        >
+          <div class="max-w-2xl">
+            <span
+              class="inline-block text-[10px] uppercase tracking-[0.4em] text-zinc-400 font-bold mb-4"
+              >Get in touch</span
+            >
+            <h1
+              class="text-6xl md:text-8xl font-extrabold tracking-tighter leading-none mb-0"
+            >
+              Contact Us
+            </h1>
+          </div>
+          <p
+            class="text-zinc-500 text-lg font-light italic max-w-xs leading-relaxed"
+          >
+            "A dedicated team of curators and stylists at your service."
+          </p>
+        </div>
+        <div class="h-[1px] w-full bg-zinc-100 mt-16"></div>
+      </header>
+
+      <section
+        class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-24"
+      >
+        <div class="lg:col-span-7">
+          <h3
+            class="text-[10px] uppercase tracking-[0.3em] font-black mb-16 text-zinc-400"
+          >
+            01. Inquiry Form
+          </h3>
+
+          <form action="#" class="space-y-16" method="POST">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
+              <div class="relative group">
+                <label
+                  class="absolute -top-6 left-0 text-[9px] uppercase tracking-widest font-bold text-zinc-400 group-focus-within:text-black transition-colors"
+                  >Full Name</label
+                >
+                <input
+                  class="input-underlined w-full py-4 px-0 text-sm placeholder:text-zinc-300 outline-none"
+                  placeholder="John Doe"
+                  type="text"
+                />
+              </div>
+              <div class="relative group">
+                <label
+                  class="absolute -top-6 left-0 text-[9px] uppercase tracking-widest font-bold text-zinc-400 group-focus-within:text-black transition-colors"
+                  >Email Address</label
+                >
+                <input
+                  class="input-underlined w-full py-4 px-0 text-sm placeholder:text-zinc-300 outline-none"
+                  placeholder="hello@example.com"
+                  type="email"
+                />
+              </div>
+            </div>
+
+            <div class="relative group">
+              <label
+                class="absolute -top-6 left-0 text-[9px] uppercase tracking-widest font-bold text-zinc-400 group-focus-within:text-black transition-colors"
+                >Subject</label
+              >
+              <input
+                class="input-underlined w-full py-4 px-0 text-sm placeholder:text-zinc-300 outline-none"
+                placeholder="How can we assist you today?"
+                type="text"
+              />
+            </div>
+
+            <div class="relative group">
+              <label
+                class="absolute -top-6 left-0 text-[9px] uppercase tracking-widest font-bold text-zinc-400 group-focus-within:text-black transition-colors"
+                >Message</label
+              >
+              <textarea
+                class="input-underlined w-full py-4 px-0 text-sm placeholder:text-zinc-300 outline-none resize-none"
+                placeholder="Share your thoughts..."
+                rows="4"
+              ></textarea>
+            </div>
+
+            <div class="pt-8">
+              <button
+                class="btn-premium bg-black text-white px-14 py-5 text-[10px] uppercase tracking-[0.2em] font-black rounded-sm active:scale-95"
+                type="submit"
+              >
+                Send Message
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="lg:col-span-5 space-y-24">
+          <div class="space-y-16">
+            <h3
+              class="text-[10px] uppercase tracking-[0.3em] font-black text-zinc-400"
+            >
+              02. Global Ateliers
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-12">
+              <div class="group cursor-default">
+                <h4
+                  class="text-xs uppercase tracking-[0.2em] font-black text-black mb-4 flex items-center gap-2"
+                >
+                  <span class="w-1.5 h-1.5 bg-black rounded-full"></span> Paris
+                </h4>
+                <address
+                  class="not-italic text-sm leading-relaxed text-zinc-500 font-light"
+                >
+                  24 Rue du Faubourg Saint-Honoré<br />
+                  75008 Paris, France
+                </address>
+              </div>
+
+              <div class="group cursor-default">
+                <h4
+                  class="text-xs uppercase tracking-[0.2em] font-black text-black mb-4 flex items-center gap-2"
+                >
+                  <span class="w-1.5 h-1.5 bg-black rounded-full"></span> New
+                  York
+                </h4>
+                <address
+                  class="not-italic text-sm leading-relaxed text-zinc-500 font-light"
+                >
+                  711 Fifth Avenue<br />
+                  New York, NY 10022, USA
+                </address>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-zinc-50 p-10 rounded-2xl border border-zinc-100">
+            <h3
+              class="text-[10px] uppercase tracking-[0.3em] font-black text-zinc-900 mb-6"
+            >
+              Concierge
+            </h3>
+            <div class="space-y-4">
+              <a
+                href="mailto:concierge@atelier.com"
+                class="block text-lg font-bold hover:text-zinc-500 transition-colors"
+                >concierge@atelier.com</a
+              >
+              <p class="text-sm text-zinc-600">Mon — Fri: 9am — 6pm CET</p>
+            </div>
+          </div>
+
+          <div
+            class="map-wrapper relative w-full aspect-[16/10] bg-zinc-100 overflow-hidden rounded-2xl border border-zinc-100 shadow-sm"
+          >
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2624.215935613439!2d2.31816657688229!3d48.8731365003299!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47e66fcc9041b36b%3A0x493175960760f941!2s24%20Rue%20du%20Faubourg%20Saint-Honor%C3%A9%2C%2075008%20Paris%2C%20France!5e0!3m2!1svi!2s!4v1710000000000!5m2!1svi!2s"
+              class="absolute inset-0 w-full h-full"
+              style="border: 0"
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            >
+            </iframe>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-48 max-w-7xl mx-auto px-6 md:px-12">
+        <div class="border-t border-zinc-100 pt-24 text-center">
+          <h2 class="text-3xl font-bold tracking-tighter mb-8 italic">
+            Stay inspired.
+          </h2>
+          <div class="flex justify-center">
+            <a
+              href="/journal"
+              class="group flex items-center gap-4 text-[10px] uppercase tracking-[0.4em] font-black text-zinc-400 hover:text-black transition-all"
+            >
+              Explore The Journal
+              <span
+                class="material-symbols-outlined text-sm group-hover:translate-x-2 transition-transform"
+                >east</span
+              >
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div th:replace="fragments/user/footer :: footer"></div>
+  </body>
+</html>

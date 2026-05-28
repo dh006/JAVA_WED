@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ATELIER | BST MỚI 2024</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f9f9f9;
+      }
+    </style>
+  </head>
+
+  <body class="bg-surface text-on-surface">
+    <!-- ✅ NAVBAR -->
+    <div th:replace="fragments/user/navbar :: navbar"></div>
+
+    <main class="pt-32 pb-24">
+      <!-- Hero Header -->
+      <header class="max-w-[1440px] mx-auto px-12 mb-20 text-center">
+        <h1
+          class="text-[3.5rem] font-semibold text-kern-tight uppercase leading-none text-on-surface mb-4"
+        >
+          Wishlist
+        </h1>
+        <p class="text-neutral-500 font-label text-[10px] uppercase tracking-[0.2em]"
+           th:text="${#lists.size(wishlistItems)} + ' Sản phẩm yêu thích'">
+          0 Sản phẩm yêu thích
+        </p>
+      </header>
+
+      <!-- Product Grid (có sản phẩm) -->
+      <section class="max-w-[1440px] mx-auto px-12" th:if="${not #lists.isEmpty(wishlistItems)}">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+
+          <div class="group flex flex-col space-y-4"
+               th:each="item, iterStat : ${wishlistItems}"
+               th:classappend="${iterStat.index % 3 == 1} ? 'lg:mt-12' : ''">
+
+            <div class="relative aspect-[3/4] overflow-hidden bg-surface-container-low">
+              <!-- Thumbnail -->
+              <a th:href="@{/product/{slug}(slug=${item.product.slug})}">
+                <img
+                  th:src="${item.product.thumbnail != null and !#strings.isEmpty(item.product.thumbnail)}
+                           ? (${#strings.startsWith(item.product.thumbnail, 'http')}
+                              ? ${item.product.thumbnail}
+                              : '/' + ${item.product.thumbnail})
+                           : '/images/no-image.png'"
+                  th:alt="${item.product.name}"
+                  class="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-105"
+                />
+              </a>
+              <!-- Nút xóa khỏi wishlist -->
+              <a th:href="@{/wishlist/remove/{id}(id=${item.product.id})}"
+                 class="absolute top-4 right-4 p-2 bg-surface/50 backdrop-blur-md hover:bg-surface transition-colors"
+                 title="Xóa khỏi yêu thích">
+                <span class="material-symbols-outlined text-neutral-950">close</span>
+              </a>
+            </div>
+
+            <div class="flex justify-between items-start pt-2">
+              <div class="flex flex-col gap-1">
+                <h3 class="text-neutral-950 font-medium text-sm tracking-tight"
+                    th:text="${item.product.name}">Tên sản phẩm</h3>
+                <p class="text-neutral-500 text-xs tracking-wider"
+                   th:text="${item.product.category != null ? item.product.category.name : ''}"></p>
+              </div>
+              <!-- Hiển thị giá khuyến mãi nếu có, ngược lại giá bán -->
+              <div class="flex flex-col items-end gap-1">
+                <span class="text-neutral-950 font-semibold text-sm"
+                      th:text="${#numbers.formatDecimal(
+                                  item.product.pricePromotion != null ? item.product.pricePromotion : item.product.priceSell,
+                                  0, 'COMMA', 0, 'POINT')} + '₫'">0₫</span>
+                <span class="text-neutral-400 text-xs line-through"
+                      th:if="${item.product.pricePromotion != null}"
+                      th:text="${#numbers.formatDecimal(item.product.priceSell, 0, 'COMMA', 0, 'POINT')} + '₫'"></span>
+              </div>
+            </div>
+
+            <a th:href="@{/cart/add/{id}(id=${item.product.id})}"
+               class="w-full bg-neutral-950 text-white py-4 text-[10px] uppercase tracking-[0.15em] font-semibold text-center hover:bg-neutral-700 transition-all duration-300">
+              Thêm vào giỏ
+            </a>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Empty State (wishlist trống) -->
+      <section class="max-w-[1440px] mx-auto px-12" th:if="${#lists.isEmpty(wishlistItems)}">
+        <div class="flex flex-col items-center justify-center py-20 border-t border-neutral-200">
+          <span class="material-symbols-outlined text-4xl mb-6 text-neutral-400">heart_broken</span>
+          <h2 class="text-2xl font-light tracking-widest uppercase mb-4">Chưa có sản phẩm yêu thích</h2>
+          <p class="text-neutral-500 text-sm max-w-xs text-center leading-relaxed">
+            Hãy khám phá cửa hàng và thêm những sản phẩm bạn yêu thích vào đây.
+          </p>
+          <a th:href="@{/shop}"
+             class="mt-8 text-[10px] uppercase tracking-[0.2em] border-b border-neutral-950 pb-1 hover:text-neutral-500 transition-colors">
+            Khám phá ngay
+          </a>
+        </div>
+      </section>
+    </main>
+    <!-- Global Search Overlay Mockup (Fixed) -->
+    <div
+      class="fixed inset-0 bg-neutral-950/40 backdrop-blur-sm z-[60] flex items-start justify-center pt-24 opacity-0 pointer-events-none transition-opacity duration-500"
+    >
+      <div class="w-full max-w-3xl mx-4 bg-surface p-12 shadow-2xl">
+        <div
+          class="flex items-center gap-4 border-b border-neutral-950/10 pb-4"
+        >
+          <span class="material-symbols-outlined text-neutral-400">search</span>
+          <input
+            class="w-full bg-transparent border-none focus:ring-0 text-[10px] uppercase tracking-widest placeholder:text-neutral-300"
+            placeholder="SEARCH PIECES, COLLECTIONS..."
+            type="text"
+          />
+          <button
+            class="text-[10px] uppercase tracking-widest text-neutral-400"
+          >
+            Esc
+          </button>
+        </div>
+        <div class="mt-8 flex gap-12">
+          <div class="flex flex-col gap-4">
+            <p
+              class="text-[10px] text-neutral-400 uppercase tracking-widest font-bold"
+            >
+              Suggestions
+            </p>
+            <a class="text-xs hover:text-secondary transition-colors" href="#"
+              >Spring Tailoring</a
+            >
+            <a class="text-xs hover:text-secondary transition-colors" href="#"
+              >The Silk Edit</a
+            >
+            <a class="text-xs hover:text-secondary transition-colors" href="#"
+              >Evening Accessories</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ✅ FOOTER -->
+    <div th:replace="fragments/user/footer :: footer"></div>
+  </body>
+</html>

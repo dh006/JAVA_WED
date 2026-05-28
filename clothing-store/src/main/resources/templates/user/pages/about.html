@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ATELIER | BST MỚI 2024</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f9f9f9;
+      }
+    </style>
+  </head>
+
+  <body class="bg-surface text-on-surface">
+    <!-- ✅ NAVBAR -->
+    <div th:replace="fragments/user/navbar :: navbar"></div>
+
+    <main class="pt-16">
+      <!-- Hero Section -->
+      <section
+        class="relative h-[921px] flex items-center justify-center overflow-hidden"
+      >
+        <div class="absolute inset-0 z-0">
+          <img
+            alt="Atelier Hero"
+            class="w-full h-full object-cover"
+            data-alt="Minimalist luxury fashion editorial in warm lighting"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3XHtJn2KyBm4CUtuzh3mOVhGt4_m2sjlWzaQRFDfITbQaVF67tbfba1To4COmlHZXDrRubkzvUNm1UNIrpLQoGlyR5sT7Drdrm4zsfh2pVNXY7ESQMK1HmdweHue2lIjg3e2nkTKptk6GY8qyzX8Zjqsnv0x8pssPWPcqEgzJcZaT0vlR5YfDGySzW-SLDJvvTu4c8oTGiidtKhXnNASoZAtXu5stI0Y6aDYTqs4nuAryjc0R2Zj21kdks15Uq-cxKifsRU2Z7g"
+          />
+          <div class="absolute inset-0 bg-black/10"></div>
+        </div>
+        <div class="relative z-10 text-center max-w-4xl px-6">
+          <h1
+            class="text-white text-5xl md:text-7xl font-semibold tracking-tight mb-8 leading-tight"
+          >
+            The Art of Conscious Luxury
+          </h1>
+          <p
+            class="text-white/90 text-lg md:text-xl font-light leading-relaxed max-w-2xl mx-auto"
+          >
+            Founded in 1994, ATELIER began as a small workshop dedicated to the
+            pursuit of perfection. Today, we stand as a beacon of quiet luxury,
+            where every stitch tells a story of heritage and intent.
+          </p>
+        </div>
+      </section>
+      <!-- Our Philosophy -->
+      <section class="py-24 bg-surface px-8 md:px-12 lg:px-24">
+        <div class="max-w-7xl mx-auto">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-24 items-center">
+            <div class="space-y-12">
+              <div class="group">
+                <span
+                  class="label-md text-secondary tracking-widest uppercase mb-4 block"
+                  >01</span
+                >
+                <h2 class="text-4xl font-semibold mb-4">Timeless Design</h2>
+                <p class="text-on-surface-variant leading-relaxed text-lg">
+                  We create pieces that transcend trends. Our silhouettes are
+                  architectural, designed to be relevant decades from now,
+                  favoring structural integrity over seasonal whims.
+                </p>
+              </div>
+              <div class="group">
+                <span
+                  class="label-md text-secondary tracking-widest uppercase mb-4 block"
+                  >02</span
+                >
+                <h2 class="text-4xl font-semibold mb-4">
+                  Ethical Craftsmanship
+                </h2>
+                <p class="text-on-surface-variant leading-relaxed text-lg">
+                  Every garment is a testament to the hands that made it. We
+                  partner with master artisans across Europe, ensuring fair
+                  wages and the preservation of traditional techniques.
+                </p>
+              </div>
+              <div class="group">
+                <span
+                  class="label-md text-secondary tracking-widest uppercase mb-4 block"
+                  >03</span
+                >
+                <h2 class="text-4xl font-semibold mb-4">
+                  Sustainable Materials
+                </h2>
+                <p class="text-on-surface-variant leading-relaxed text-lg">
+                  Sourcing only GOTS-certified silks and regeneratively farmed
+                  wools, our material library is a commitment to the earth's
+                  future.
+                </p>
+              </div>
+            </div>
+            <div
+              class="relative aspect-[3/4] bg-surface-container-low overflow-hidden"
+            >
+              <img
+                alt="Philosophy"
+                class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000"
+                data-alt="Detailed texture of high-end silk fabric"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcbP55so8kyAiUgXb20J_c7yBRW4EBxZ5cSFiv-5eaHOMcAWC_Gd7B4RN-E1v2EJ5IqZC0IbGaP59LCqnwPfFWkmmKIJovJfApO-7a1QkiCOviJF9osKSaesRMAZDHYCbBd1vJuft_SVJKBn1QwQH5CiRhYaunRx8pokWCp_CeGSiXkmd3oEnjoGjzQvyZS-0M8tWRm-4Ih8ctJKddHCXUD1-_e_iyxG0a8O-TEJrteXdEWQjkerlEgLyTsDru1PFcsXmQXWD57w"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- The Atelier -->
+      <section class="py-24 bg-surface-container-low">
+        <div class="max-w-7xl mx-auto px-8 md:px-12 lg:px-24">
+          <div class="flex flex-col md:flex-row-reverse gap-16 items-center">
+            <div class="w-full md:w-1/2">
+              <h2 class="text-5xl font-bold tracking-tight mb-8">
+                The Making Process
+              </h2>
+              <div
+                class="space-y-6 text-on-surface-variant text-lg leading-relaxed"
+              >
+                <p>
+                  Inside our Milanese workshop, the air is filled with the scent
+                  of raw linen and the rhythmic sound of shears. It is here that
+                  sketches transform into sculptural forms.
+                </p>
+                <p>
+                  We embrace a 'Slow Fashion' methodology. A single coat may
+                  take up to 40 hours of hand-finishing. This is not
+                  inefficiency; it is devotion.
+                </p>
+                <div class="pt-8">
+                  <a
+                    class="inline-block px-10 py-4 bg-primary text-on-primary rounded-sm tracking-widest uppercase text-xs hover:bg-secondary transition-colors duration-500"
+                    href="#"
+                    >View Our Stories</a
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="w-full md:w-1/2 grid grid-cols-2 gap-4">
+              <img
+                alt="Atelier Detail 1"
+                class="w-full aspect-square object-cover grayscale brightness-90"
+                data-alt="Hands of an artisan measuring fabric"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBPkRq0ambNc18MogKtTF1VKYX69TpkN6nefkG5JsIeFs-7KGVsx06DsWpP1Pc4sYeIpOz7R0X1fTALPC8-cF4VE2AdlN-7v_OxLg-9eHxKgTwPGAyoRSwESOFmKhqwgdUjT7UcWXqIYi6Giepeeu95lxEykXHZz1X6Eq4Sh5K59V-loDMNw9biO-xD6epZb1F6P9DouCb3CbKLbcLlsLEMEn7GU_CdQ481TUqviJ9UuEXoVrxOcog_wSZ680MGk8h23_326VvnJQ"
+              />
+              <img
+                alt="Atelier Detail 2"
+                class="w-full aspect-square object-cover mt-12 grayscale brightness-95"
+                data-alt="Close up of a tailor sewing by hand"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDN2NCD6tKlOVQM4Kg-anYCI0_v3mO4RGje407TBLKzPoXlZvW-UZASWfoqTrYehOMxA69aRD75DywR5MxPubOcbywmRH6GknVBZ8pLoGsOATJxY-zVErT55KRoh1dRGqHSxgk0lEjQ6XxkLlX2uwan0ZcckC3tvsOtWuLuTzbmldEFsNyqEPUbfdwm--TV_RRBpwe3-w2xFysGwRYdli-Ca3nE1GAx1nM-VbMlVFbieYWdJO7P2FNxTUoO0ukjsqv6W7EB5POmag"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Our Team / The Makers -->
+      <section class="py-32 bg-surface">
+        <div class="max-w-7xl mx-auto px-8 md:px-12 lg:px-24 text-center mb-20">
+          <span
+            class="label-md text-secondary tracking-[0.3em] uppercase mb-4 block"
+            >The Hands Behind Atelier</span
+          >
+          <h2 class="text-4xl md:text-6xl font-semibold">The Makers</h2>
+        </div>
+        <div class="max-w-7xl mx-auto px-8 md:px-12 lg:px-24">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-x-12 gap-y-24">
+            <!-- Member 1 -->
+            <div class="group">
+              <div
+                class="aspect-[4/5] overflow-hidden mb-6 bg-surface-container-low"
+              >
+                <img
+                  alt="Founder"
+                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 grayscale"
+                  data-alt="Portrait of a creative director in a studio"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYSbtUBrNluYhkvcCdCjYbHVM0RfTG9bMGjvUOKbbaB0lmhlTpZSPC0uUw1UNCtD_FmKO9Cub4s1UD_MaWNYU1HqphQpLMBW88ptIMx2eta9ZFOmUO5u7WB3xt8KbPVvVlWrVWHasQ_D6UDnd0xubaeyUVKV5fVgos9kwaQ-XkvFPE4FdbMSJi0ar5L_zH6oPKOPadyryZtzKnUWTIXPfXQ7YF06ySKNhYhfahfWsBuF9_UeX6BFkbP11QnPdSLVXB--KowdIYgg"
+                />
+              </div>
+              <h3 class="text-xl font-medium mb-1 uppercase tracking-wider">
+                Julian Vance
+              </h3>
+              <p class="text-secondary text-sm tracking-widest uppercase mb-4">
+                Creative Director
+              </p>
+              <p class="text-on-surface-variant text-sm leading-relaxed">
+                A visionary with over 20 years in luxury tailoring, Julian
+                oversees the creative soul of the brand.
+              </p>
+            </div>
+            <!-- Member 2 -->
+            <div class="group md:mt-16">
+              <div
+                class="aspect-[4/5] overflow-hidden mb-6 bg-surface-container-low"
+              >
+                <img
+                  alt="Sustainability Head"
+                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 grayscale"
+                  data-alt="Professional woman in a minimalist office"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbz3b_oOSpK_giTGysujWSU9EcQNk4N755Vtm2E1V-81zkSO9jpNlogeE605aQ273n-_Ae-US43jVu0RjU4gG_xtynbrAj8CukxCEVQcIx9_9RZozlK3DkJMOmNjiDGKaJFmt7prWQRtVVfmAQtncjQinIt4p3Mgq5hfphtnBc56dE4wdfYVTJveWAj4SBXx-rcaCOkEyw7A_HErydzh3AZ1l8YSJR-YDoFnt2g5LFFjRT5mQMPGSF3rOeWXq9FPqTRZDYOLYRLA"
+                />
+              </div>
+              <h3 class="text-xl font-medium mb-1 uppercase tracking-wider">
+                Elena Rossi
+              </h3>
+              <p class="text-secondary text-sm tracking-widest uppercase mb-4">
+                Head of Sustainability
+              </p>
+              <p class="text-on-surface-variant text-sm leading-relaxed">
+                Elena ensures that every fiber we use meets our rigorous ethical
+                and environmental standards.
+              </p>
+            </div>
+            <!-- Member 3 -->
+            <div class="group">
+              <div
+                class="aspect-[4/5] overflow-hidden mb-6 bg-surface-container-low"
+              >
+                <img
+                  alt="Master Tailor"
+                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 grayscale"
+                  data-alt="Portrait of an experienced female tailor"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDP4qP9Yd4fHttMSwCS-XE8aiLtOoM_tX2PLrfjJ9Rwpwe5nP40VVXiOcHyksbEXMjC6tP4fKBRc33EbTtQ0Vq3FtFGcfQZSmMfFkx7t2QIkPi3-ogJ6a4LywRRQAU7kl9GDg38X-eGckVtL4z60h6yzA-y9aJay3pbBGG1O8yIVszPSMLJIZT_vnMmxrBLPmT_uIevJDpR3Q_eLPBREsZYrT_mh4J8kYfIRQTCUeW1H_WGdighsupkuPocGMW3-3klHIggm0G2Uw"
+                />
+              </div>
+              <h3 class="text-xl font-medium mb-1 uppercase tracking-wider">
+                Sara Kim
+              </h3>
+              <p class="text-secondary text-sm tracking-widest uppercase mb-4">
+                Master Tailor
+              </p>
+              <p class="text-on-surface-variant text-sm leading-relaxed">
+                With hands that have crafted for queens and icons, Sara leads
+                our production with unmatched precision.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Contact/Connect -->
+      <section class="py-32 bg-surface-container-lowest">
+        <div class="max-w-4xl mx-auto px-8 text-center">
+          <h2
+            class="text-4xl md:text-5xl font-light italic mb-8 tracking-tight"
+          >
+            Experience the Atelier in person.
+          </h2>
+          <p class="text-on-surface-variant text-xl mb-12 font-light">
+            Join us at our flagship studio or follow our daily ritual of craft
+            online.
+          </p>
+          <div class="flex flex-col md:flex-row justify-center gap-6">
+            <button
+              class="px-12 py-5 border border-outline-variant/30 text-on-surface hover:bg-on-surface hover:text-white transition-all duration-500 uppercase tracking-[0.2em] text-xs"
+            >
+              Our Studio
+            </button>
+            <button
+              class="px-12 py-5 bg-primary text-on-primary hover:bg-secondary transition-all duration-500 uppercase tracking-[0.2em] text-xs"
+            >
+              Follow Us
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ✅ FOOTER -->
+    <div th:replace="fragments/user/footer :: footer"></div>
+  </body>
+</html>

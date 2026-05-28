@@ -1,0 +1,130 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 40px;
+  border-bottom: 1px solid #ddd;
+}
+
+.logo {
+  font-weight: bold;
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+
+.menu {
+  display: flex;
+  gap: 30px;
+}
+
+.menu a {
+  text-decoration: none;
+  color: #777;
+  font-size: 14px;
+  position: relative;
+}
+
+.menu a.active {
+  color: #000;
+  font-weight: 500;
+}
+
+.menu a.active::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #000;
+}
+
+.icons {
+  display: flex;
+  gap: 20px;
+  font-size: 14px;
+}
+
+.icons i {
+  cursor: pointer;
+}
+
+/* footer */
+/* Footer */
+.footer {
+  background: #f5f6f8;
+  padding: 60px 80px 20px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.footer-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 60px;
+}
+
+/* Title */
+.footer-col h3 {
+  font-size: 18px;
+  letter-spacing: 2px;
+  margin-bottom: 15px;
+  color: #111;
+}
+
+.footer-col h4 {
+  font-size: 13px;
+  margin-bottom: 15px;
+  color: #111;
+  letter-spacing: 1px;
+}
+
+/* Text */
+.footer-col p {
+  line-height: 1.6;
+}
+
+/* Links */
+.footer-col a {
+  display: block;
+  text-decoration: none;
+  color: #6b7280;
+  margin-bottom: 8px;
+  transition: 0.3s;
+}
+
+.footer-col a:hover {
+  color: #000;
+}
+
+/* Bottom */
+.footer-bottom {
+  border-top: 1px solid #ddd;
+  margin-top: 40px;
+  padding-top: 20px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-bottom p {
+  font-size: 13px;
+}
+
+.social a {
+  margin-left: 20px;
+  text-decoration: none;
+  color: #6b7280;
+}
+
+.social a:hover {
+  color: #000;
+}

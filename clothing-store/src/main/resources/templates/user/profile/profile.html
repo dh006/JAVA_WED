@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tài khoản | ATELIER</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background: #fcfcfc;
+      }
+      .sidebar-link-active {
+        background-color: #000;
+        color: #fff !important;
+      }
+      .sidebar-link-active span {
+        color: #fff !important;
+      }
+      /* Animation cho modal */
+      .modal-fade-in {
+        animation: fadeIn 0.3s ease-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+    </style>
+  </head>
+
+  <body class="text-gray-900" th:with="user=${session.currentUser}">
+    <div th:replace="fragments/user/navbar :: navbar"></div>
+
+    <main class="pt-32 pb-20 px-8 md:px-16 max-w-[1440px] mx-auto min-h-screen">
+      <div th:if="${user == null}" class="text-center py-20">
+        <p class="text-xs uppercase tracking-widest text-gray-400">
+          Vui lòng đăng nhập để xem thông tin cá nhân
+        </p>
+        <a
+          href="/login"
+          class="mt-4 inline-block bg-black text-white px-8 py-3 text-[10px] font-bold uppercase tracking-widest"
+          >Đăng nhập ngay</a
+        >
+      </div>
+
+      <div
+        th:if="${user != null}"
+        class="grid grid-cols-1 md:grid-cols-12 gap-12"
+      >
+        <aside class="md:col-span-3 space-y-8">
+          <div class="flex flex-col space-y-2">
+            <h2
+              class="text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold mb-6"
+            >
+              Bảng điều khiển
+            </h2>
+            <nav class="flex flex-col space-y-1">
+              <a
+                class="sidebar-link-active flex items-center space-x-3 p-3 transition-all no-underline"
+                href="/profile"
+              >
+                <span class="material-symbols-outlined text-[20px]"
+                  >person</span
+                >
+                <span class="text-xs uppercase font-bold tracking-widest"
+                  >Thông tin cá nhân</span
+                >
+              </a>
+              <a
+                class="flex items-center space-x-3 p-3 hover:bg-gray-100 transition-all text-gray-500 no-underline"
+                href="/order-history"
+              >
+                <span class="material-symbols-outlined text-[20px]"
+                  >shopping_cart</span
+                >
+                <span class="text-xs uppercase font-bold tracking-widest"
+                  >Đơn hàng của tôi</span
+                >
+              </a>
+              <a
+                class="flex items-center space-x-3 p-3 hover:bg-gray-100 transition-all text-gray-500 no-underline"
+                href="/wishlist"
+              >
+                <span class="material-symbols-outlined text-[20px]"
+                  >favorite</span
+                >
+                <span class="text-xs uppercase font-bold tracking-widest"
+                  >Yêu thích</span
+                >
+              </a>
+              <a
+                class="flex items-center space-x-3 p-3 hover:bg-gray-100 transition-all text-gray-500 no-underline"
+                href="#"
+              >
+                <span class="material-symbols-outlined text-[20px]">lock</span>
+                <span class="text-xs uppercase font-bold tracking-widest"
+                  >Đổi mật khẩu</span
+                >
+              </a>
+            </nav>
+          </div>
+
+          <div class="pt-8 border-t border-gray-100">
+            <form th:action="@{/logout}" method="post">
+              <button
+                type="submit"
+                class="flex items-center space-x-3 p-3 text-red-500 hover:opacity-70 transition-opacity w-full"
+              >
+                <span class="material-symbols-outlined text-[20px]"
+                  >logout</span
+                >
+                <span class="text-xs uppercase font-bold tracking-widest"
+                  >Đăng xuất</span
+                >
+              </button>
+            </form>
+          </div>
+        </aside>
+
+        <section class="md:col-span-9 space-y-12">
+          <div
+            th:if="${param.success}"
+            class="bg-black text-white p-4 text-[10px] uppercase tracking-widest mb-6"
+          >
+            Cập nhật thông tin thành công!
+          </div>
+
+          <div
+            class="bg-white p-8 md:p-12 border border-gray-100 shadow-sm flex flex-col md:flex-row items-center md:items-start gap-10"
+          >
+            <div class="relative group">
+              <div
+                class="w-32 h-32 rounded-full overflow-hidden bg-gray-50 border border-gray-100"
+              >
+                <img
+                  alt="Avatar"
+                  class="w-full h-full object-cover"
+                  th:src="${user.avatar != null ? user.avatar : 'https://ui-avatars.com/api/?background=000&color=fff&name=' + user.name}"
+                />
+              </div>
+              <button
+                class="absolute bottom-0 right-0 bg-black text-white p-2 rounded-full shadow-lg hover:scale-105 transition-transform"
+              >
+                <span class="material-symbols-outlined text-[18px]">edit</span>
+              </button>
+            </div>
+
+            <div class="flex-1 space-y-6 text-center md:text-left">
+              <div class="space-y-1">
+                <h1
+                  class="text-3xl font-bold tracking-tighter text-black uppercase"
+                  th:text="${user.name}"
+                >
+                  Nguyễn Văn An
+                </h1>
+                <p
+                  class="text-gray-400 text-[10px] font-bold tracking-[0.3em] uppercase"
+                >
+                  Thành viên Atelier
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
+                <div class="space-y-1">
+                  <span
+                    class="text-[9px] uppercase tracking-widest text-gray-400 font-bold"
+                    >Email</span
+                  >
+                  <p class="text-sm font-medium" th:text="${user.email}">
+                    an.nguyen@example.com
+                  </p>
+                </div>
+                <div class="space-y-1">
+                  <span
+                    class="text-[9px] uppercase tracking-widest text-gray-400 font-bold"
+                    >Số điện thoại</span
+                  >
+                  <p
+                    class="text-sm font-medium"
+                    th:text="${user.phone != null && user.phone != '' ? user.phone : 'Chưa cập nhật'}"
+                  >
+                    Chưa cập nhật
+                  </p>
+                </div>
+                <div class="md:col-span-2 space-y-1">
+                  <span
+                    class="text-[9px] uppercase tracking-widest text-gray-400 font-bold"
+                    >Địa chỉ mặc định</span
+                  >
+                  <p
+                    class="text-sm font-medium leading-relaxed text-gray-600 italic"
+                  >
+                    Vui lòng cập nhật địa chỉ để chúng tôi phục vụ bạn tốt hơn.
+                  </p>
+                </div>
+              </div>
+
+              <div class="pt-4">
+                <button
+                  onclick="openUpdateModal()"
+                  class="bg-black text-white px-10 py-4 text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-zinc-800 transition-all active:scale-95"
+                >
+                  Cập nhật thông tin
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div
+              class="flex items-end justify-between border-b border-black pb-2"
+            >
+              <h3 class="text-sm font-bold tracking-[0.2em] uppercase">
+                Lịch sử đơn hàng gần đây
+              </h3>
+              <a
+                class="text-[10px] text-gray-400 uppercase font-bold tracking-widest hover:text-black no-underline"
+                href="#"
+              >
+                Xem tất cả
+              </a>
+            </div>
+
+            <div class="bg-white border border-gray-100 overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-gray-50 border-b border-gray-100">
+                      <th
+                        class="p-4 text-[9px] uppercase tracking-widest text-gray-400 font-bold"
+                      >
+                        Mã đơn
+                      </th>
+                      <th
+                        class="p-4 text-[9px] uppercase tracking-widest text-gray-400 font-bold"
+                      >
+                        Ngày đặt
+                      </th>
+                      <th
+                        class="p-4 text-[9px] uppercase tracking-widest text-gray-400 font-bold"
+                      >
+                        Trạng thái
+                      </th>
+                      <th
+                        class="p-4 text-[9px] uppercase tracking-widest text-gray-400 font-bold text-right"
+                      >
+                        Tổng cộng
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-50">
+                    <tr class="hover:bg-gray-50/50 transition-colors">
+                      <td class="p-4 text-xs font-bold">#ATL-00000</td>
+                      <td class="p-4 text-xs text-gray-500">--/--/----</td>
+                      <td class="p-4">
+                        <span
+                          class="px-2 py-1 text-[9px] uppercase font-bold tracking-tighter bg-gray-100 text-gray-400 rounded-sm"
+                          >Trống</span
+                        >
+                      </td>
+                      <td class="p-4 text-xs font-bold text-right">0đ</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="p-12 text-center">
+                <p class="text-xs text-gray-400 italic">
+                  Bạn chưa có đơn hàng nào tại Atelier.
+                </p>
+                <a
+                  href="/shop"
+                  class="text-[10px] font-bold uppercase tracking-widest text-black border-b border-black mt-4 inline-block no-underline"
+                  >Bắt đầu mua sắm</a
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div
+      th:if="${user != null}"
+      id="updateModal"
+      class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4"
+    >
+      <div
+        class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        onclick="closeUpdateModal()"
+      ></div>
+
+      <div
+        class="relative bg-white w-full max-w-md p-8 md:p-10 shadow-2xl modal-fade-in"
+      >
+        <div class="flex justify-between items-start mb-8">
+          <div>
+            <h2 class="text-xl font-bold tracking-widest uppercase">
+              Chỉnh sửa hồ sơ
+            </h2>
+            <p class="text-[10px] text-gray-400 uppercase tracking-widest mt-1">
+              Cập nhật thông tin cá nhân của bạn
+            </p>
+          </div>
+          <button
+            onclick="closeUpdateModal()"
+            class="material-symbols-outlined text-gray-400 hover:text-black transition-colors"
+          >
+            close
+          </button>
+        </div>
+
+        <form th:action="@{/profile/update}" method="post" class="space-y-6">
+          <div class="space-y-1">
+            <label
+              class="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400"
+              >Họ và tên</label
+            >
+            <input
+              type="text"
+              name="name"
+              th:value="${user.name}"
+              class="w-full border-gray-200 focus:border-black focus:ring-0 text-sm py-3 px-4 shadow-sm"
+              required
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label
+              class="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400"
+              >Số điện thoại</label
+            >
+            <input
+              type="tel"
+              name="phone"
+              th:value="${user.phone}"
+              class="w-full border-gray-200 focus:border-black focus:ring-0 text-sm py-3 px-4 shadow-sm"
+              placeholder="090x xxx xxx"
+            />
+          </div>
+
+          <div class="pt-4 space-y-3">
+            <button
+              type="submit"
+              class="w-full bg-black text-white py-4 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-zinc-800 transition-all active:scale-[0.98]"
+            >
+              Lưu thay đổi
+            </button>
+            <button
+              type="button"
+              onclick="closeUpdateModal()"
+              class="w-full bg-white text-gray-400 py-2 text-[9px] font-bold uppercase tracking-[0.2em] hover:text-black transition-colors"
+            >
+              Hủy bỏ
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      function openUpdateModal() {
+        const modal = document.getElementById("updateModal");
+        if (modal) {
+          modal.classList.remove("hidden");
+          document.body.style.overflow = "hidden";
+        }
+      }
+
+      function closeUpdateModal() {
+        const modal = document.getElementById("updateModal");
+        if (modal) {
+          modal.classList.add("hidden");
+          document.body.style.overflow = "auto";
+        }
+      }
+    </script>
+
+    <div th:replace="fragments/user/footer :: footer"></div>
+  </body>
+</html>
