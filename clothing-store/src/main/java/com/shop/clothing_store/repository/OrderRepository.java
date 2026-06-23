@@ -1,6 +1,7 @@
 package com.shop.clothing_store.repository;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.domain.PageRequest;
@@ -42,6 +43,12 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
            "GROUP BY MONTH(o.createdAt) ORDER BY MONTH(o.createdAt)")
     List<Object[]> revenueByMonth(Integer year);
 
+    // ✅ Doanh thu theo ngày trong khoảng thời gian
+    @Query("SELECT DATE(o.createdAt), COALESCE(SUM(o.grandTotal), 0) FROM Order o " +
+           "WHERE o.createdAt >= :startDate AND o.status = 3 " +
+           "GROUP BY DATE(o.createdAt) ORDER BY DATE(o.createdAt)")
+    List<Object[]> revenueByDay(LocalDateTime startDate);
+
     // ✅ Tổng đơn hàng
     @Query("SELECT COUNT(o) FROM Order o")
     Long countAllOrders();
@@ -49,6 +56,11 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     // ✅ Top sản phẩm bán chạy
     @Query("SELECT oi.productName, SUM(oi.quantity) as total FROM OrderItem oi GROUP BY oi.productName ORDER BY total DESC")
     List<Object[]> topSellingProducts(Pageable pageable);
+
+    // ✅ Top khách hàng mua nhiều
+    @Query("SELECT o.customerName, o.customerEmail, COUNT(o) as count, COALESCE(SUM(o.grandTotal), 0) as total FROM Order o " +
+           "GROUP BY o.customerName, o.customerEmail ORDER BY total DESC")
+    List<Object[]> topCustomers(Pageable pageable);
 
     // ✅ Doanh thu tháng này
     @Query("SELECT COALESCE(SUM(o.grandTotal), 0) FROM Order o WHERE MONTH(o.createdAt) = :month AND YEAR(o.createdAt) = :year AND o.status = 3")

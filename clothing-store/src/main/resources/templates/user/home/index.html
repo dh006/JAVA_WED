@@ -66,156 +66,137 @@
     <div th:replace="fragments/user/navbar :: navbar"></div>
 
     <main>
-      <section
-        class="relative h-screen w-full flex items-center overflow-hidden"
-      >
-        <div class="absolute inset-0">
-          <img
-            th:src="@{/images/image2.png}"
-            class="w-full h-full object-cover animate-zoom"
-            alt="Hero Banner"
-          />
-          <div class="absolute inset-0 hero-gradient"></div>
+      <!-- ===== HERO SECTION: Banner động từ DB ===== -->
+      <section class="relative h-screen w-full flex items-center overflow-hidden" id="hero-section">
+
+        <!-- Slides container — nền đen mặc định khi ảnh chưa load -->
+        <div id="hero-slides" class="absolute inset-0 bg-[#1a1a1a]">
+
+          <!-- Nếu có banner trong DB -->
+          <th:block th:if="${heroBanners != null and !heroBanners.isEmpty()}">
+            <div th:each="banner, stat : ${heroBanners}"
+                 th:id="'slide-' + ${stat.index}"
+                 th:class="${stat.index == 0 ? 'absolute inset-0 opacity-100 transition-opacity duration-1000' : 'absolute inset-0 opacity-0 transition-opacity duration-1000'}">
+              <img th:src="${banner.imageUrl}"
+                   class="w-full h-full object-cover animate-zoom"
+                   th:alt="${banner.title}"
+                   onerror="this.style.display='none'"/>
+              <div class="absolute inset-0 hero-gradient"></div>
+            </div>
+          </th:block>
+
+          <!-- Fallback nếu chưa có banner trong DB -->
+          <div th:if="${heroBanners == null or heroBanners.isEmpty()}" class="absolute inset-0">
+            <img th:src="@{/images/image2.png}"
+                 class="w-full h-full object-cover animate-zoom"
+                 alt="Hero Banner"/>
+            <div class="absolute inset-0 hero-gradient"></div>
+          </div>
         </div>
 
+        <!-- CTA Content (luôn hiển thị) -->
         <div class="relative z-10 px-6 md:px-24 max-w-[1920px] mx-auto w-full">
           <div class="max-w-4xl">
-            <span
-              class="text-white/70 uppercase tracking-[0.5em] text-[10px] font-bold mb-6 block animate-pulse"
-            >
+            <span class="text-white/70 uppercase tracking-[0.5em] text-[10px] font-bold mb-6 block animate-pulse">
               Collection 2024 — Volume I
             </span>
-            <h1
-              class="text-7xl md:text-9xl font-extralight mb-10 text-white leading-[0.85] tracking-tighter"
-            >
-              The Art of <br />
+            <h1 class="text-7xl md:text-9xl font-extralight mb-10 text-white leading-[0.85] tracking-tighter">
+              The Art of <br/>
               <span class="font-semibold italic text-white/95">Minimalism</span>
             </h1>
-
             <div class="flex flex-col sm:flex-row gap-6">
-              <a
-                th:href="@{/shop}"
-                class="group relative overflow-hidden bg-white px-14 py-5 text-black text-[11px] uppercase tracking-[0.2em] font-bold transition-all duration-500 hover:text-white"
-              >
+              <a th:href="@{/shop}"
+                 class="group relative overflow-hidden bg-white px-14 py-5 text-black text-[11px] uppercase tracking-[0.2em] font-bold transition-all duration-500 hover:text-white">
                 <span class="relative z-10">Mua ngay</span>
-                <div
-                  class="absolute inset-0 bg-black translate-y-full group-hover:translate-y-0 transition-transform duration-500"
-                ></div>
+                <div class="absolute inset-0 bg-black translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
               </a>
-              <a
-                th:href="@{/about}"
-                class="px-14 py-5 border border-white/30 backdrop-blur-sm text-white text-[11px] uppercase tracking-[0.2em] font-bold hover:bg-white hover:text-black transition-all duration-500"
-              >
+              <a th:href="@{/about}"
+                 class="px-14 py-5 border border-white/30 backdrop-blur-sm text-white text-[11px] uppercase tracking-[0.2em] font-bold hover:bg-white hover:text-black transition-all duration-500">
                 Về chúng tôi
               </a>
             </div>
           </div>
         </div>
 
-        <div
-          class="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50"
-        >
-          <span class="text-[9px] uppercase tracking-[0.3em] text-white"
-            >Scroll</span
-          >
-          <div
-            class="w-[1px] h-12 bg-gradient-to-b from-white to-transparent"
-          ></div>
+        <!-- Slide indicators (chỉ hiện khi có > 1 banner) -->
+        <div th:if="${heroBanners != null and #lists.size(heroBanners) > 1}"
+             class="absolute bottom-20 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+          <button th:each="banner, stat : ${heroBanners}"
+                  th:id="'dot-' + ${stat.index}"
+                  th:onclick="'gotoSlide(' + ${stat.index} + ')'"
+                  th:class="${stat.index == 0 ? 'w-6 h-1.5 bg-white rounded-full transition-all' : 'w-1.5 h-1.5 bg-white/40 rounded-full transition-all hover:bg-white/70'}">
+          </button>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50">
+          <span class="text-[9px] uppercase tracking-[0.3em] text-white">Scroll</span>
+          <div class="w-[1px] h-12 bg-gradient-to-b from-white to-transparent"></div>
         </div>
       </section>
 
+      <!-- ===== CATEGORY SECTION: Động từ DB ===== -->
       <section class="py-32 px-6 md:px-12 max-w-[1920px] mx-auto">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <a
-            th:href="@{/shop(category='tops')}"
-            class="category-card relative group overflow-hidden block h-[700px] bg-gray-100"
-          >
-            <img
-              th:src="@{/images/image3.png}"
-              class="w-full h-full object-cover transition-transform duration-[1.5s] ease-out"
-              alt="Tops"
-            />
-            <div
-              class="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition-all duration-700"
-            ></div>
+        <div th:if="${categories != null and !categories.isEmpty()}"
+             th:class="${#lists.size(categories) >= 3 ? 'grid grid-cols-1 md:grid-cols-3 gap-6' : 'grid grid-cols-1 md:grid-cols-' + #lists.size(categories) + ' gap-6'}">
+
+          <!-- Category cards động -->
+          <a th:each="cat, stat : ${categories}"
+             th:href="@{/shop(category=${cat.id})}"
+             class="category-card relative group overflow-hidden block h-[700px] bg-gray-100">
+            <!-- Ảnh category -->
+            <img th:if="${cat.image != null and !cat.image.isBlank()}"
+                 th:src="${cat.image.startsWith('http') ? cat.image : (cat.image.startsWith('/') ? cat.image : '/' + cat.image)}"
+                 class="w-full h-full object-cover transition-transform duration-[1.5s] ease-out"
+                 th:alt="${cat.name}"
+                 onerror="this.style.display='none'"/>
+            <!-- Fallback ảnh tĩnh theo thứ tự -->
+            <img th:unless="${cat.image != null and !cat.image.isBlank()}"
+                 th:src="${stat.index == 0 ? '/images/image3.png' : (stat.index == 1 ? '/images/image4.png' : '/images/image5.png')}"
+                 class="w-full h-full object-cover transition-transform duration-[1.5s] ease-out"
+                 th:alt="${cat.name}"
+                 onerror="this.style.display='none'"/>
+            <div class="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition-all duration-700"></div>
             <div class="absolute bottom-12 left-12">
-              <p
-                class="text-white/60 text-[10px] uppercase tracking-[0.3em] mb-2 font-bold"
-              >
-                Volume 01
-              </p>
-              <h3
-                class="text-white text-3xl font-light tracking-tighter uppercase mb-6"
-              >
-                Tops / Áo
-              </h3>
-              <div
-                class="inline-block text-white text-[10px] uppercase tracking-widest border-b border-white/20 pb-2 group-hover:border-white transition-all duration-500"
-              >
+              <p class="text-white/60 text-[10px] uppercase tracking-[0.3em] mb-2 font-bold"
+                 th:text="'Volume 0' + ${stat.index + 1}">Volume 01</p>
+              <h3 class="text-white text-3xl font-light tracking-tighter uppercase mb-6"
+                  th:text="${cat.name}">Category</h3>
+              <div class="inline-block text-white text-[10px] uppercase tracking-widest border-b border-white/20 pb-2 group-hover:border-white transition-all duration-500">
                 Khám phá bộ sưu tập
               </div>
             </div>
           </a>
+        </div>
 
-          <a
-            th:href="@{/shop(category='bottoms')}"
-            class="category-card relative group overflow-hidden block h-[700px] bg-gray-100"
-          >
-            <img
-              th:src="@{/images/image4.png}"
-              class="w-full h-full object-cover transition-transform duration-[1.5s] ease-out"
-              alt="Bottoms"
-            />
-            <div
-              class="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition-all duration-700"
-            ></div>
+        <!-- Fallback nếu chưa có category trong DB -->
+        <div th:if="${categories == null or categories.isEmpty()}"
+             class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <a th:href="@{/shop}" class="category-card relative group overflow-hidden block h-[700px] bg-gray-100">
+            <img th:src="@{/images/image3.png}" class="w-full h-full object-cover transition-transform duration-[1.5s] ease-out" alt="Áo"/>
+            <div class="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition-all duration-700"></div>
             <div class="absolute bottom-12 left-12">
-              <p
-                class="text-white/60 text-[10px] uppercase tracking-[0.3em] mb-2 font-bold"
-              >
-                Volume 02
-              </p>
-              <h3
-                class="text-white text-3xl font-light tracking-tighter uppercase mb-6"
-              >
-                Bottoms / Quần
-              </h3>
-              <div
-                class="inline-block text-white text-[10px] uppercase tracking-widest border-b border-white/20 pb-2 group-hover:border-white transition-all duration-500"
-              >
-                Khám phá bộ sưu tập
-              </div>
+              <p class="text-white/60 text-[10px] uppercase tracking-[0.3em] mb-2 font-bold">Volume 01</p>
+              <h3 class="text-white text-3xl font-light tracking-tighter uppercase mb-6">Tops / Áo</h3>
+              <div class="inline-block text-white text-[10px] uppercase tracking-widest border-b border-white/20 pb-2 group-hover:border-white transition-all duration-500">Khám phá bộ sưu tập</div>
             </div>
           </a>
-
-          <a
-            th:href="@{/shop(category='acc')}"
-            class="category-card relative group overflow-hidden block h-[700px] bg-gray-100"
-          >
-            <img
-              th:src="@{/images/image5.png}"
-              class="w-full h-full object-cover transition-transform duration-[1.5s] ease-out"
-              alt="Accessories"
-            />
-            <div
-              class="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition-all duration-700"
-            ></div>
+          <a th:href="@{/shop}" class="category-card relative group overflow-hidden block h-[700px] bg-gray-100">
+            <img th:src="@{/images/image4.png}" class="w-full h-full object-cover transition-transform duration-[1.5s] ease-out" alt="Quần"/>
+            <div class="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition-all duration-700"></div>
             <div class="absolute bottom-12 left-12">
-              <p
-                class="text-white/60 text-[10px] uppercase tracking-[0.3em] mb-2 font-bold"
-              >
-                Volume 03
-              </p>
-              <h3
-                class="text-white text-3xl font-light tracking-tighter uppercase mb-6"
-              >
-                Accessories
-              </h3>
-              <div
-                class="inline-block text-white text-[10px] uppercase tracking-widest border-b border-white/20 pb-2 group-hover:border-white transition-all duration-500"
-              >
-                Khám phá bộ sưu tập
-              </div>
+              <p class="text-white/60 text-[10px] uppercase tracking-[0.3em] mb-2 font-bold">Volume 02</p>
+              <h3 class="text-white text-3xl font-light tracking-tighter uppercase mb-6">Bottoms / Quần</h3>
+              <div class="inline-block text-white text-[10px] uppercase tracking-widest border-b border-white/20 pb-2 group-hover:border-white transition-all duration-500">Khám phá bộ sưu tập</div>
+            </div>
+          </a>
+          <a th:href="@{/shop}" class="category-card relative group overflow-hidden block h-[700px] bg-gray-100">
+            <img th:src="@{/images/image5.png}" class="w-full h-full object-cover transition-transform duration-[1.5s] ease-out" alt="Phụ kiện"/>
+            <div class="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition-all duration-700"></div>
+            <div class="absolute bottom-12 left-12">
+              <p class="text-white/60 text-[10px] uppercase tracking-[0.3em] mb-2 font-bold">Volume 03</p>
+              <h3 class="text-white text-3xl font-light tracking-tighter uppercase mb-6">Accessories</h3>
+              <div class="inline-block text-white text-[10px] uppercase tracking-widest border-b border-white/20 pb-2 group-hover:border-white transition-all duration-500">Khám phá bộ sưu tập</div>
             </div>
           </a>
         </div>
@@ -329,5 +310,31 @@
     </main>
 
     <div th:replace="fragments/user/footer :: footer"></div>
+
+    <script>
+      // ===== Banner Hero Slideshow =====
+      (function() {
+        const slides = document.querySelectorAll('#hero-slides > div');
+        const dots   = document.querySelectorAll('[id^="dot-"]');
+        if (slides.length <= 1) return;
+
+        let current = 0;
+        function gotoSlide(n) {
+          slides[current].style.opacity = '0';
+          if (dots[current]) {
+            dots[current].style.width = '6px';
+            dots[current].style.backgroundColor = 'rgba(255,255,255,0.4)';
+          }
+          current = (n + slides.length) % slides.length;
+          slides[current].style.opacity = '1';
+          if (dots[current]) {
+            dots[current].style.width = '24px';
+            dots[current].style.backgroundColor = 'white';
+          }
+        }
+        window.gotoSlide = gotoSlide;
+        setInterval(() => gotoSlide(current + 1), 5000);
+      })();
+    </script>
   </body>
 </html>

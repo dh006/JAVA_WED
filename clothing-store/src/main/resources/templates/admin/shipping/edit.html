@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin/layout :: adminLayout(~{::title}, 'shipping', ~{::#main-content})}">
+<head>
+  <title>Chỉnh sửa khu vực vận chuyển - Atelier Admin</title>
+</head>
+<body>
+<div id="main-content" class="p-6 space-y-6">
+
+  <!-- Breadcrumb & Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-1.5 text-xs text-gray-400 dark:text-slate-500 mb-1">
+        <a th:href="@{/admin/dashboard}" class="hover:text-slate-600 dark:hover:text-slate-300">Tổng quan</a>
+        <span>/</span>
+        <a th:href="@{/admin/shipping}" class="hover:text-slate-600 dark:hover:text-slate-300">Phí vận chuyển</a>
+        <span>/</span>
+        <span class="text-slate-600 dark:text-slate-300" th:text="${'Chỉnh sửa #' + shipping.id}">Chỉnh sửa</span>
+      </div>
+      <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white"
+          th:text="${'Sửa: ' + shipping.regionName}">Chỉnh sửa khu vực</h2>
+      <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Cập nhật phí và thông tin khu vực giao hàng.</p>
+    </div>
+    <a th:href="@{/admin/shipping}"
+       class="inline-flex items-center gap-1.5 px-4 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-300 text-xs font-semibold rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors shadow-sm">
+      <span class="material-symbols-outlined text-[16px]">arrow_back</span>Quay lại
+    </a>
+  </div>
+
+  <!-- Form -->
+  <form th:action="@{'/admin/shipping/update/' + ${shipping.id}}" th:object="${shipping}" method="post">
+    <input type="hidden" th:field="*{id}" />
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- Left: Main fields -->
+      <div class="lg:col-span-2 space-y-6">
+
+        <!-- Thông tin khu vực -->
+        <div class="card-premium p-6 space-y-4">
+          <h3 class="font-bold text-sm text-gray-900 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-2">
+            Thông tin khu vực
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                Tên khu vực giao hàng <span class="text-red-500">*</span>
+              </label>
+              <input type="text" th:field="*{regionName}" required
+                     class="w-full form-input-premium"
+                     placeholder="VD: Nội thành TP.HCM" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                Tỉnh / Thành phố áp dụng
+              </label>
+              <input type="text" th:field="*{province}"
+                     class="w-full form-input-premium"
+                     placeholder="VD: Hồ Chí Minh (để trống = toàn quốc)" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Ghi chú thêm</label>
+            <textarea th:field="*{note}" rows="2" class="w-full form-input-premium text-xs"
+                      placeholder="VD: Giao trong 2-3 giờ cho nội thành..."></textarea>
+          </div>
+        </div>
+
+        <!-- Cấu hình phí -->
+        <div class="card-premium p-6 space-y-4">
+          <h3 class="font-bold text-sm text-gray-900 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-2">
+            Cấu hình phí vận chuyển
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                Phí vận chuyển (₫) <span class="text-red-500">*</span>
+              </label>
+              <input type="number" th:field="*{shippingFee}" min="0" step="1000" required
+                     class="w-full form-input-premium font-semibold text-indigo-600 dark:text-indigo-400"
+                     placeholder="VD: 30000" />
+              <p class="text-[10px] text-slate-400 mt-1">Nhập 0 để miễn phí hoàn toàn.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                Miễn phí từ giá trị đơn (₫)
+              </label>
+              <input type="number" th:field="*{freeFromAmount}" min="0" step="10000"
+                     class="w-full form-input-premium font-semibold text-green-600 dark:text-green-400"
+                     placeholder="Để trống = không miễn phí" />
+              <p class="text-[10px] text-slate-400 mt-1">Miễn phí tự động khi đơn ≥ mức này.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                Thời gian giao (ngày)
+              </label>
+              <input type="number" th:field="*{estimatedDays}" min="1" max="30"
+                     class="w-full form-input-premium"
+                     placeholder="VD: 2" />
+            </div>
+          </div>
+
+          <!-- Live preview -->
+          <div class="bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900 rounded-xl p-4 space-y-2">
+            <p class="text-[10px] font-bold text-indigo-500 uppercase tracking-wider">Xem trước cài đặt</p>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-600 dark:text-slate-400">Đơn hàng &lt; ngưỡng miễn phí:</span>
+              <span id="preview-fee" class="font-bold text-gray-900 dark:text-white">—</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-600 dark:text-slate-400">Đơn hàng ≥ ngưỡng miễn phí:</span>
+              <span class="font-bold text-green-600 dark:text-green-400">Miễn phí vận chuyển</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-600 dark:text-slate-400">Thời gian giao ước tính:</span>
+              <span id="preview-days" class="font-bold text-gray-900 dark:text-white">—</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right: Sidebar -->
+      <div class="col-span-1 space-y-6">
+
+        <!-- Trạng thái -->
+        <div class="card-premium p-5 space-y-4">
+          <label class="block text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-2">
+            Trạng thái
+          </label>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Hiển thị trên checkout</label>
+            <select th:field="*{status}" class="w-full form-input-premium text-xs">
+              <option value="1">Hoạt động (hiển thị)</option>
+              <option value="0">Tắt (ẩn với khách)</option>
+            </select>
+          </div>
+          <!-- Last updated info -->
+          <p class="text-[10px] text-slate-400" th:if="${shipping.updatedAt != null}">
+            Cập nhật lần cuối:
+            <span class="font-semibold"
+                  th:text="${#temporals.format(shipping.updatedAt, 'dd/MM/yyyy HH:mm')}">—</span>
+          </p>
+        </div>
+
+        <!-- Lưu -->
+        <div class="card-premium p-5 space-y-3">
+          <label class="block text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-2">
+            Thao tác
+          </label>
+          <button type="submit"
+                  class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition-colors shadow-sm">
+            <span class="material-symbols-outlined text-[16px]">save</span>Lưu thay đổi
+          </button>
+          <!-- Toggle status shortcut -->
+          <form th:action="@{'/admin/shipping/toggle/' + ${shipping.id}}" method="post">
+            <button type="submit"
+                    th:class="${shipping.status == 1 ? 'w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-lg transition-colors' : 'w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-green-50 dark:bg-green-950/40 hover:bg-green-100 text-green-700 dark:text-green-400 text-xs font-semibold rounded-lg transition-colors'}">
+              <span class="material-symbols-outlined text-[16px]" th:text="${shipping.status == 1 ? 'pause_circle' : 'play_circle'}">pause_circle</span>
+              <span th:text="${shipping.status == 1 ? 'Tắt khu vực này' : 'Bật khu vực này'}">Tắt</span>
+            </button>
+          </form>
+          <!-- Delete -->
+          <form th:action="@{'/admin/shipping/delete/' + ${shipping.id}}" method="post">
+            <button type="submit"
+                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 text-red-600 dark:text-red-400 text-xs font-semibold rounded-lg transition-colors">
+              <span class="material-symbols-outlined text-[16px]">delete_forever</span>Xóa khu vực này
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </form>
+
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const feeInput = document.getElementById('shippingFee');
+    const freeInput = document.getElementById('freeFromAmount');
+    const daysInput = document.getElementById('estimatedDays');
+    const previewFee = document.getElementById('preview-fee');
+    const previewDays = document.getElementById('preview-days');
+
+    function updatePreview() {
+      const fee = parseFloat(feeInput?.value || 0);
+      const days = parseInt(daysInput?.value || 0);
+      previewFee.innerText = fee === 0 ? 'Miễn phí' : fee.toLocaleString('vi-VN') + ' ₫';
+      previewDays.innerText = days > 0 ? days + ' ngày làm việc' : '—';
+    }
+
+    feeInput?.addEventListener('input', updatePreview);
+    freeInput?.addEventListener('input', updatePreview);
+    daysInput?.addEventListener('input', updatePreview);
+    updatePreview();
+  });
+</script>
+</body>
+</html>

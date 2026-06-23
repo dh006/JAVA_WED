@@ -27,6 +27,8 @@ public class Category {
     @Column(unique = true)
     private String slug;
 
+    private String image;
+
     @Column(columnDefinition = "TEXT")
     private String description;
 
@@ -65,6 +67,14 @@ public class Category {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getImage() {
+        return image;
+    }
+
+    public void setImage(String image) {
+        this.image = image;
     }
 
     public String getSlug() {
@@ -122,4 +132,10 @@ public class Category {
     public void setChildren(List<Category> children) {
         this.children = children;
     }
+
+    @OneToMany(mappedBy = "category")
+    private List<Product> products;
+
+    public List<Product> getProducts() { return products; }
+    public void setProducts(List<Product> products) { this.products = products; }
 }

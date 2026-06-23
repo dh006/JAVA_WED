@@ -57,6 +57,23 @@ public class Product {
 
     private Integer status = 1;
 
+    private Boolean deleted = false;
+
+    private String material;
+
+    private String gender;
+
+    private String tags;
+
+    @Column(name = "meta_title")
+    private String metaTitle;
+
+    @Column(name = "meta_description", columnDefinition = "TEXT")
+    private String metaDescription;
+
+    @Column(name = "og_image")
+    private String ogImage;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
@@ -164,4 +181,25 @@ public class Product {
                          .map(attr -> attr.getStockQuantity() != null ? attr.getStockQuantity() : 0)
                          .reduce(0, Integer::sum);
     }
+
+    public Boolean getDeleted() { return deleted; }
+    public void setDeleted(Boolean deleted) { this.deleted = deleted; }
+
+    public String getMaterial() { return material; }
+    public void setMaterial(String material) { this.material = material; }
+
+    public String getGender() { return gender; }
+    public void setGender(String gender) { this.gender = gender; }
+
+    public String getTags() { return tags; }
+    public void setTags(String tags) { this.tags = tags; }
+
+    public String getMetaTitle() { return metaTitle; }
+    public void setMetaTitle(String metaTitle) { this.metaTitle = metaTitle; }
+
+    public String getMetaDescription() { return metaDescription; }
+    public void setMetaDescription(String metaDescription) { this.metaDescription = metaDescription; }
+
+    public String getOgImage() { return ogImage; }
+    public void setOgImage(String ogImage) { this.ogImage = ogImage; }
 }

@@ -4,41 +4,23 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title th:replace="${title}">Quản Trị</title>
+  <title th:replace="${title}">Atelier Admin - Quản Trị Cửa Hàng</title>
+  
+  <!-- Core Tailwind & Fonts -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-  <style>
-    body { font-family: 'Be Vietnam Pro', sans-serif; }
-    .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-    }
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
-    .sidebar-link { @apply flex items-center gap-3 px-4 py-2.5 rounded-lg font-medium transition-all duration-200 text-sm; }
-    .sidebar-link.active { @apply bg-indigo-50 text-indigo-700; }
-    .sidebar-link:not(.active) { @apply text-gray-500 hover:bg-gray-100 hover:text-gray-800; }
-    .badge-success { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800; }
-    .badge-warning { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800; }
-    .badge-danger  { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800; }
-    .badge-info    { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800; }
-    .badge-gray    { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600; }
-    .btn-primary   { @apply inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors; }
-    .btn-secondary { @apply inline-flex items-center gap-2 px-4 py-2 bg-white text-gray-700 text-sm font-medium rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors; }
-    .btn-danger    { @apply inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors; }
-    .card          { @apply bg-white rounded-xl border border-gray-100 shadow-sm; }
-    .form-label    { @apply block text-sm font-medium text-gray-700 mb-1.5; }
-    .form-input    { @apply w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent; }
-    .form-select   { @apply w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white; }
-    .form-textarea { @apply w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none; }
-    .table-header  { @apply px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider; }
-    .table-cell    { @apply px-5 py-4 text-sm text-gray-700; }
-    .alert-success { @apply flex items-center gap-2 p-4 bg-green-50 border border-green-200 text-green-800 rounded-lg text-sm; }
-    .alert-error   { @apply flex items-center gap-2 p-4 bg-red-50 border border-red-200 text-red-800 rounded-lg text-sm; }
-  </style>
+  
+  <!-- SweetAlert2 & Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom CSS Decoupled -->
+  <link rel="stylesheet" th:href="@{/css/admin/admin.css}"/>
+
   <script>
+    // Config tailwind for extended styles
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           colors: {
@@ -49,24 +31,33 @@
     };
   </script>
 </head>
-<body class="bg-gray-50 text-gray-900 antialiased">
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 antialiased min-h-screen flex">
+
+<!-- Mobile Sidebar Overlay -->
+<div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 hidden transition-opacity"></div>
 
 <!-- SIDEBAR -->
-<aside class="fixed left-0 top-0 bottom-0 w-64 z-40 bg-white border-r border-gray-100 flex flex-col">
-  <!-- Logo -->
-  <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
-    <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
-      <span class="material-symbols-outlined text-white text-[18px]">storefront</span>
+<aside id="sidebar" class="fixed left-0 top-0 bottom-0 w-64 z-50 bg-white dark:bg-[#0f1322] border-r border-slate-100 dark:border-slate-800 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-300">
+  <!-- Logo Header -->
+  <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-slate-800">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center shadow-md">
+        <span class="material-symbols-outlined text-white text-[18px]">storefront</span>
+      </div>
+      <div>
+        <h1 class="text-sm font-bold text-gray-900 dark:text-white">Atelier Admin</h1>
+        <p class="text-[10px] text-gray-400 dark:text-slate-500">Quản trị cửa hàng</p>
+      </div>
     </div>
-    <div>
-      <h1 class="text-sm font-bold text-gray-900">Atelier Admin</h1>
-      <p class="text-[10px] text-gray-400">Quản trị cửa hàng</p>
-    </div>
+    <!-- Close btn for mobile -->
+    <button id="sidebar-close" class="lg:hidden p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+      <span class="material-symbols-outlined text-[20px]">close</span>
+    </button>
   </div>
 
-  <!-- Nav -->
-  <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
-    <!-- Tổng quan -->
+  <!-- Navigation Links -->
+  <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+    <!-- Dashboard -->
     <a th:href="@{/admin/dashboard}"
        th:classappend="${activePage == 'dashboard'} ? ' active' : ''"
        class="sidebar-link">
@@ -75,21 +66,26 @@
     </a>
 
     <div class="pt-4 pb-1 px-4">
-      <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">Kho hàng</p>
+      <p class="text-[10px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-widest">Kho hàng</p>
     </div>
 
+    <!-- Products -->
     <a th:href="@{/admin/products}"
        th:classappend="${activePage == 'products'} ? ' active' : ''"
        class="sidebar-link">
       <span class="material-symbols-outlined text-[20px]">inventory_2</span>
       <span>Sản phẩm</span>
     </a>
+    
+    <!-- Categories -->
     <a th:href="@{/admin/categories}"
        th:classappend="${activePage == 'categories'} ? ' active' : ''"
        class="sidebar-link">
       <span class="material-symbols-outlined text-[20px]">category</span>
       <span>Danh mục</span>
     </a>
+    
+    <!-- Brands -->
     <a th:href="@{/admin/brands}"
        th:classappend="${activePage == 'brands'} ? ' active' : ''"
        class="sidebar-link">
@@ -98,15 +94,18 @@
     </a>
 
     <div class="pt-4 pb-1 px-4">
-      <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">Bán hàng</p>
+      <p class="text-[10px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-widest">Bán hàng</p>
     </div>
 
+    <!-- Orders -->
     <a th:href="@{/admin/orders}"
        th:classappend="${activePage == 'orders'} ? ' active' : ''"
        class="sidebar-link">
       <span class="material-symbols-outlined text-[20px]">receipt_long</span>
       <span>Đơn hàng</span>
     </a>
+    
+    <!-- Customers -->
     <a th:href="@{/admin/users}"
        th:classappend="${activePage == 'users'} ? ' active' : ''"
        class="sidebar-link">
@@ -115,97 +114,149 @@
     </a>
 
     <div class="pt-4 pb-1 px-4">
-      <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">Nội dung</p>
+      <p class="text-[10px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-widest">Tiện ích</p>
     </div>
 
+    <!-- Banners -->
     <a th:href="@{/admin/banners}"
        th:classappend="${activePage == 'banners'} ? ' active' : ''"
        class="sidebar-link">
       <span class="material-symbols-outlined text-[20px]">photo_library</span>
-      <span>Banner</span>
+      <span>Banner quảng cáo</span>
     </a>
+    
+    <!-- Coupons -->
     <a th:href="@{/admin/coupons}"
        th:classappend="${activePage == 'coupons'} ? ' active' : ''"
        class="sidebar-link">
       <span class="material-symbols-outlined text-[20px]">local_offer</span>
       <span>Mã giảm giá</span>
     </a>
+    
+    <!-- Reviews -->
     <a th:href="@{/admin/reviews}"
        th:classappend="${activePage == 'reviews'} ? ' active' : ''"
        class="sidebar-link">
       <span class="material-symbols-outlined text-[20px]">reviews</span>
-      <span>Đánh giá</span>
+      <span>Đánh giá sản phẩm</span>
+    </a>
+
+    <!-- Shipping -->
+    <a th:href="@{/admin/shipping}"
+       th:classappend="${activePage == 'shipping'} ? ' active' : ''"
+       class="sidebar-link">
+      <span class="material-symbols-outlined text-[20px]">local_shipping</span>
+      <span>Phí vận chuyển</span>
+    </a>
+
+    <!-- Audit Logs -->
+    <a th:href="@{/admin/logs}"
+       th:classappend="${activePage == 'logs'} ? ' active' : ''"
+       class="sidebar-link">
+      <span class="material-symbols-outlined text-[20px]">history</span>
+      <span>Nhật ký hoạt động</span>
     </a>
   </nav>
 
-  <!-- Footer sidebar -->
-  <div class="px-3 py-4 border-t border-gray-100">
-    <a href="/" class="sidebar-link text-gray-500">
+  <!-- Sidebar Footer -->
+  <div class="px-3 py-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-1">
+    <a href="/" target="_blank" class="sidebar-link">
       <span class="material-symbols-outlined text-[20px]">open_in_new</span>
       <span>Xem trang web</span>
+    </a>
+    <a href="/logout" class="sidebar-link text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40">
+      <span class="material-symbols-outlined text-[20px]">logout</span>
+      <span>Đăng xuất</span>
     </a>
   </div>
 </aside>
 
-<!-- HEADER -->
-<header class="fixed top-0 right-0 left-64 h-16 z-30 bg-white border-b border-gray-100 flex items-center justify-between px-6">
-  <div class="flex items-center gap-2 flex-1 max-w-sm">
-    <span class="material-symbols-outlined text-gray-400 text-[20px]">search</span>
-    <input type="text" placeholder="Tìm kiếm..."
-           class="bg-transparent border-none focus:ring-0 text-sm w-full text-gray-700 placeholder:text-gray-400 outline-none"/>
-  </div>
-  <div class="flex items-center gap-3">
-    <button class="relative p-2 rounded-lg hover:bg-gray-100 transition-colors">
-      <span class="material-symbols-outlined text-gray-600 text-[20px]">notifications</span>
-      <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-    </button>
-    <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors">
-      <div class="w-7 h-7 bg-indigo-100 rounded-full flex items-center justify-center">
-        <span class="material-symbols-outlined text-indigo-600 text-[16px]">person</span>
+<!-- CONTENT WRAPPER -->
+<div class="flex-1 flex flex-col lg:pl-64 min-w-0">
+  
+  <!-- TOPBAR HEADER -->
+  <header class="fixed top-0 right-0 left-0 lg:left-64 h-16 z-30 flex items-center justify-between px-6 border-b">
+    <div class="flex items-center gap-3">
+      <!-- Toggle Sidebar for Mobile -->
+      <button id="sidebar-toggle" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined text-gray-700 dark:text-slate-300">menu</span>
+      </button>
+      
+      <!-- Search Mock -->
+      <div class="hidden sm:flex items-center gap-2 max-w-xs bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-lg px-3 py-1.5">
+        <span class="material-symbols-outlined text-slate-400 text-[18px]">search</span>
+        <input type="text" placeholder="Tìm kiếm nhanh..." class="bg-transparent border-none p-0 focus:ring-0 text-xs text-slate-700 dark:text-slate-300 outline-none w-full"/>
       </div>
-      <span class="text-sm font-medium text-gray-700">Admin</span>
     </div>
-  </div>
-</header>
 
-<!-- MAIN CONTENT -->
-<main class="ml-64 pt-16 min-h-screen bg-gray-50">
-  <div th:replace="${content}">
-    <!-- Page content injected here -->
-  </div>
-</main>
+    <!-- Right Controls -->
+    <div class="flex items-center gap-4">
+      <!-- Dark Mode Switcher -->
+      <button onclick="toggleDarkMode()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 transition-colors" title="Đổi Chế độ màu">
+        <span class="material-symbols-outlined text-[20px] block dark:hidden">dark_mode</span>
+        <span class="material-symbols-outlined text-[20px] hidden dark:block">light_mode</span>
+      </button>
 
-<!-- Toast notification -->
-<div id="toast" class="fixed bottom-6 right-6 z-50 hidden">
-  <div class="flex items-center gap-3 px-4 py-3 bg-gray-900 text-white text-sm rounded-xl shadow-lg">
-    <span class="material-symbols-outlined text-[18px]" id="toast-icon">check_circle</span>
-    <span id="toast-msg">Thao tác thành công!</span>
-  </div>
+      <!-- Notification Alerts -->
+      <button class="relative p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 transition-colors" title="Thông báo hệ thống">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <!-- Real-time badge simulation -->
+        <span id="warning-badge" class="absolute top-1.5 right-1.5 w-4 h-4 bg-red-500 rounded-full border border-white dark:border-slate-900 text-[9px] text-white flex items-center justify-center hidden font-bold"></span>
+      </button>
+
+      <!-- Profile Menu -->
+      <div class="flex items-center gap-2 border-l border-slate-100 dark:border-slate-800 pl-4">
+        <div class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-950 flex items-center justify-center shadow-inner">
+          <span class="material-symbols-outlined text-indigo-600 dark:text-indigo-400 text-[18px]">person</span>
+        </div>
+        <div class="hidden md:block text-left">
+          <p class="text-xs font-semibold text-gray-700 dark:text-slate-300" th:text="${session.currentUser != null ? session.currentUser.name : 'Quản Trị Viên'}">Admin</p>
+          <p class="text-[9px] text-gray-400" th:text="${session.currentUser != null ? (session.currentUser.role == 1 ? 'Super Admin' : (session.currentUser.role == 2 ? 'Staff' : 'Editor')) : 'Quản Trị'}">Super Admin</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEW INJECT -->
+  <main class="flex-1 pt-16 min-h-screen overflow-x-hidden">
+    <div th:replace="${content}">
+      <!-- Child page templates are loaded here -->
+    </div>
+  </main>
 </div>
 
+<!-- Decoupled JS Scripts -->
+<script th:src="@{/js/admin/admin.js}"></script>
+
+<!-- URL Alerts Auto triggers -->
 <script>
-  // Toast helper
-  function showToast(msg, type = 'success') {
-    const toast = document.getElementById('toast');
-    const icon = document.getElementById('toast-icon');
-    const msgEl = document.getElementById('toast-msg');
-    icon.textContent = type === 'success' ? 'check_circle' : 'error';
-    msgEl.textContent = msg;
-    toast.classList.remove('hidden');
-    setTimeout(() => toast.classList.add('hidden'), 3000);
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.has('success')) {
+    Swal.fire({
+      icon: 'success',
+      title: 'Thành công!',
+      text: 'Dữ liệu đã được lưu trữ thành công.',
+      timer: 2000,
+      showConfirmButton: false
+    });
   }
-
-  // Auto show toast from URL params
-  const params = new URLSearchParams(window.location.search);
-  if (params.has('success')) showToast('Lưu thành công!');
-  if (params.has('deleted')) showToast('Đã xóa thành công!');
-  if (params.has('error')) showToast('Có lỗi xảy ra!', 'error');
-
-  // Confirm delete modal
-  function confirmDelete(url, name) {
-    if (confirm('Bạn có chắc muốn xóa "' + (name || 'mục này') + '"?\nHành động này không thể hoàn tác.')) {
-      window.location.href = url;
-    }
+  if (urlParams.has('deleted')) {
+    Swal.fire({
+      icon: 'success',
+      title: 'Đã xóa!',
+      text: 'Mục dữ liệu đã được gỡ bỏ.',
+      timer: 2000,
+      showConfirmButton: false
+    });
+  }
+  if (urlParams.has('error')) {
+    Swal.fire({
+      icon: 'error',
+      title: 'Có lỗi xảy ra!',
+      text: 'Hành động không thể thực hiện.',
+      timer: 3000,
+      showConfirmButton: true
+    });
   }
 </script>
 </body>

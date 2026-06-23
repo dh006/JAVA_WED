@@ -36,18 +36,20 @@ public class BannerService {
 
     // Ẩn / hiện banner
     public void toggleStatus(Integer id) {
-
         Banner banner = bannerRepository.findById(id).orElse(null);
-
         if (banner != null) {
-
-            if (banner.getStatus() == 1) {
-                banner.setStatus(0);
-            } else {
-                banner.setStatus(1);
-            }
-
+            banner.setStatus(banner.getStatus() != null && banner.getStatus() == 1 ? 0 : 1);
             bannerRepository.save(banner);
         }
+    }
+
+    // Lấy banner hero đang active cho trang chủ
+    public java.util.List<Banner> getActiveBannersByPosition(String position) {
+        return bannerRepository.findByPositionAndStatusOrderBySortOrderAsc(position, 1);
+    }
+
+    // Lấy tất cả banner active
+    public java.util.List<Banner> getAllActiveBanners() {
+        return bannerRepository.findByStatusOrderBySortOrderAsc(1);
     }
 }

@@ -2,12 +2,14 @@ package com.shop.clothing_store.model;
 
 import java.time.LocalDateTime;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
@@ -20,12 +22,18 @@ public class Review {
 
     private Integer rating;
 
+    @Column(columnDefinition = "TEXT")
     private String comment;
+
+    // Phản hồi của admin
+    @Column(name = "admin_reply", columnDefinition = "TEXT")
+    private String adminReply;
 
     private String image;
 
     private Integer status;
 
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
 
     @ManyToOne
@@ -35,6 +43,20 @@ public class Review {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
+
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) createdAt = LocalDateTime.now();
+        if (status == null) status = 1;
+    }
+
+    public String getAdminReply() {
+        return adminReply;
+    }
+
+    public void setAdminReply(String adminReply) {
+        this.adminReply = adminReply;
+    }
 
     // ===== Getter Setter =====
 

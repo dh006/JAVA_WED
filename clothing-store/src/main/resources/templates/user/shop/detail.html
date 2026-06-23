@@ -173,11 +173,11 @@
 
             <!-- Mô tả sản phẩm -->
             <div class="space-y-6 pt-6 border-t border-gray-100">
-              <div class="space-y-2" th:if="${product.descriptionShort != null and !product.descriptionShort.isBlank()}">
+              <div class="space-y-2" th:if="${product.descriptionShort != null and !#strings.isEmpty(product.descriptionShort)}">
                 <h3 class="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-500">Mô tả ngắn</h3>
                 <p class="text-sm leading-[1.7] text-gray-600" th:text="${product.descriptionShort}"></p>
               </div>
-              <div class="space-y-2" th:if="${product.descriptionFull != null and !product.descriptionFull.isBlank()}">
+              <div class="space-y-2" th:if="${product.descriptionFull != null and !#strings.isEmpty(product.descriptionFull)}">
                 <h3 class="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-500">Mô tả chi tiết</h3>
                 <div class="text-sm leading-[1.7] text-gray-600" th:utext="${product.descriptionFull}"></div>
               </div>
@@ -226,30 +226,63 @@
       </section>
 
       <!-- Đánh giá sản phẩm -->
-      <section class="mt-16 py-16 border-t border-gray-100">
-        <h2 class="text-xl font-semibold tracking-[-0.03em] uppercase mb-10">Đánh giá từ khách hàng</h2>
+      <section id="reviews" class="mt-16 py-16 border-t border-gray-100">
+
+        <!-- Header + rating tổng quan -->
+        <div class="flex flex-col sm:flex-row sm:items-end gap-6 mb-10">
+          <div>
+            <h2 class="text-xl font-semibold tracking-[-0.03em] uppercase">Đánh giá từ khách hàng</h2>
+            <p class="text-xs text-gray-400 mt-1"
+               th:text="${reviews != null ? #lists.size(reviews) + ' đánh giá' : '0 đánh giá'}">0 đánh giá</p>
+          </div>
+          <!-- Rating summary bar -->
+          <div th:if="${reviews != null and !reviews.isEmpty()}" class="flex items-center gap-4">
+            <div class="text-center">
+              <p class="text-4xl font-bold text-black" id="avg-score">—</p>
+              <div class="flex gap-0.5 justify-center mt-1" id="avg-stars"></div>
+              <p class="text-[10px] text-gray-400 mt-0.5">trên 5 sao</p>
+            </div>
+            <div class="space-y-1.5 min-w-[160px]" id="rating-bars">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
 
         <!-- Danh sách đánh giá -->
         <div th:if="${reviews != null and !reviews.isEmpty()}" class="space-y-6 mb-12">
           <div th:each="review : ${reviews}"
                class="flex gap-4 pb-6 border-b border-gray-100 last:border-0">
-            <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0">
+            <!-- Avatar -->
+            <div class="w-10 h-10 rounded-full bg-gray-100 overflow-hidden flex items-center justify-center flex-shrink-0">
+              <img th:if="${review.user != null and review.user.avatar != null and !#strings.isEmpty(review.user.avatar)}"
+                   th:src="${review.user.avatar}"
+                   class="w-full h-full object-cover"
+                   onerror="this.style.display='none'"/>
               <span class="material-symbols-outlined text-gray-400 text-[20px]">person</span>
             </div>
             <div class="flex-1">
-              <div class="flex items-center gap-3 mb-1">
-                <span class="text-sm font-semibold" th:text="${review.user != null ? review.user.name : 'Khách hàng'}">Tên</span>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="text-sm font-semibold"
+                      th:text="${review.user != null ? review.user.name : 'Khách hàng'}">Tên</span>
+                <!-- Stars -->
                 <div class="flex gap-0.5">
                   <th:block th:each="i : ${#numbers.sequence(1, 5)}">
-                    <span class="material-symbols-outlined text-[14px]"
-                          th:classappend="${i <= review.rating} ? 'text-yellow-400' : 'text-gray-200'"
+                    <span class="material-symbols-outlined text-[13px]"
+                          th:classappend="${review.rating != null and i <= review.rating} ? 'text-yellow-400' : 'text-gray-200'"
                           style="font-variation-settings: 'FILL' 1">star</span>
                   </th:block>
                 </div>
                 <span class="text-[11px] text-gray-400"
-                      th:text="${#temporals.format(review.createdAt, 'dd/MM/yyyy')}"></span>
+                      th:text="${review.createdAt != null ? #temporals.format(review.createdAt, 'dd/MM/yyyy') : ''}"></span>
               </div>
+              <!-- Comment -->
               <p class="text-sm text-gray-600 leading-relaxed" th:text="${review.comment}"></p>
+              <!-- Admin reply -->
+              <div th:if="${review.adminReply != null and !review.adminReply.isBlank()}"
+                   class="mt-3 bg-gray-50 border-l-2 border-black pl-3 py-2">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">Phản hồi từ Atelier</p>
+                <p class="text-xs text-gray-700 leading-relaxed" th:text="${review.adminReply}"></p>
+              </div>
             </div>
           </div>
         </div>
@@ -260,7 +293,8 @@
         </div>
 
         <!-- Form gửi đánh giá -->
-        <div class="bg-[#fafafa] p-8 rounded-2xl max-w-2xl">
+        <!-- Nếu đã đăng nhập -->
+        <div th:if="${session.currentUser != null}" class="bg-[#fafafa] p-8 rounded-2xl max-w-2xl">
           <h3 class="text-sm font-bold uppercase tracking-widest mb-6">Viết đánh giá của bạn</h3>
           <form th:action="@{'/reviews/add/' + ${product.id}}" method="post" class="space-y-4">
             <!-- Rating -->
@@ -290,6 +324,19 @@
             </button>
           </form>
         </div>
+
+        <!-- Chưa đăng nhập -->
+        <div th:unless="${session.currentUser != null}"
+             class="bg-[#fafafa] p-8 rounded-2xl max-w-2xl text-center">
+          <span class="material-symbols-outlined text-[40px] text-gray-300 block mb-3">rate_review</span>
+          <p class="text-sm font-semibold text-gray-700 mb-1">Bạn muốn đánh giá sản phẩm này?</p>
+          <p class="text-xs text-gray-400 mb-4">Vui lòng đăng nhập để chia sẻ trải nghiệm của bạn.</p>
+          <a th:href="@{'/login?redirect=/shop/detail/' + ${product.id} + '#reviews'}"
+             class="inline-block bg-black text-white px-8 py-3 text-[11px] font-bold uppercase tracking-widest hover:bg-zinc-800 transition-colors">
+            Đăng nhập để đánh giá
+          </a>
+        </div>
+
       </section>
     </main>
 
@@ -321,9 +368,51 @@
           b.classList.toggle('text-gray-300', i >= val);
         });
       }
-      // Init stars to 5
+      // Init stars to 5 + tính rating summary
       document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.star-btn').forEach(b => b.classList.add('text-yellow-400'));
+
+        // ===== Rating summary (avg + bar chart) =====
+        const reviewRows = document.querySelectorAll('#reviews .space-y-6 > div');
+        if (reviewRows.length > 0) {
+          const ratings = [];
+          reviewRows.forEach(row => {
+            const filled = row.querySelectorAll('.material-symbols-outlined.text-yellow-400').length;
+            if (filled > 0 && filled <= 5) ratings.push(filled);
+          });
+          if (ratings.length > 0) {
+            const avg = ratings.reduce((a, b) => a + b, 0) / ratings.length;
+            const avgEl = document.getElementById('avg-score');
+            if (avgEl) avgEl.textContent = avg.toFixed(1);
+            const avgStarsEl = document.getElementById('avg-stars');
+            if (avgStarsEl) {
+              avgStarsEl.innerHTML = '';
+              for (let i = 1; i <= 5; i++) {
+                const s = document.createElement('span');
+                s.className = 'material-symbols-outlined text-[16px] ' + (i <= Math.round(avg) ? 'text-yellow-400' : 'text-gray-200');
+                s.style.fontVariationSettings = "'FILL' 1";
+                s.textContent = 'star';
+                avgStarsEl.appendChild(s);
+              }
+            }
+            const barsEl = document.getElementById('rating-bars');
+            if (barsEl) {
+              barsEl.innerHTML = '';
+              for (let star = 5; star >= 1; star--) {
+                const count = ratings.filter(r => r === star).length;
+                const pct = Math.round((count / ratings.length) * 100);
+                barsEl.innerHTML += `<div class="flex items-center gap-2">
+                  <span class="text-[10px] text-gray-500 w-4 text-right">${star}</span>
+                  <span class="material-symbols-outlined text-yellow-400 text-[12px]" style="font-variation-settings:'FILL' 1">star</span>
+                  <div class="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-yellow-400 rounded-full" style="width:${pct}%"></div>
+                  </div>
+                  <span class="text-[10px] text-gray-400 w-6">${count}</span>
+                </div>`;
+              }
+            }
+          }
+        }
       });
 
       // ===== Chọn màu =====

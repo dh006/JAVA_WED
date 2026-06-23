@@ -1,200 +1,309 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Quản lý đánh giá - Atelier Admin</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-  <style>
-    body { font-family: 'Be Vietnam Pro', sans-serif; }
-    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
-    .sidebar-link { display:flex; align-items:center; gap:12px; padding:10px 16px; border-radius:8px; font-size:14px; font-weight:500; transition:all .2s; color:#6b7280; }
-    .sidebar-link:hover { background:#f3f4f6; color:#111827; }
-    .sidebar-link.active { background:#eef2ff; color:#4f46e5; }
-  </style>
-</head>
-<body class="bg-gray-50 text-gray-900 antialiased">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin/layout :: adminLayout(~{::title}, 'reviews', ~{::#main-content})}">
+<head><title>Đánh giá sản phẩm - Atelier Admin</title></head>
+<body>
+<div id="main-content" class="p-6 space-y-6">
 
-<!-- SIDEBAR -->
-<aside class="fixed left-0 top-0 bottom-0 w-64 z-40 bg-white border-r border-gray-100 flex flex-col">
-  <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
-    <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
-      <span class="material-symbols-outlined text-white text-[18px]">storefront</span>
-    </div>
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div>
-      <h1 class="text-sm font-bold text-gray-900">Atelier Admin</h1>
-      <p class="text-[10px] text-gray-400">Quản trị cửa hàng</p>
+      <div class="flex items-center gap-1.5 text-xs text-gray-400 dark:text-slate-500 mb-1">
+        <a th:href="@{/admin/dashboard}" class="hover:text-slate-600 dark:hover:text-slate-300">Tổng quan</a>
+        <span>/</span>
+        <span class="text-slate-600 dark:text-slate-300">Đánh giá sản phẩm</span>
+      </div>
+      <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Quản lý đánh giá</h2>
+      <p class="text-xs text-gray-500 mt-0.5">Kiểm duyệt, trả lời và quản lý toàn bộ đánh giá từ khách hàng.</p>
+    </div>
+    <!-- Phê duyệt tất cả -->
+    <form th:action="@{/admin/reviews/approve-all}" method="post">
+      <button type="submit"
+              class="inline-flex items-center gap-1.5 px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-lg transition-colors shadow-sm">
+        <span class="material-symbols-outlined text-[16px]">done_all</span>Duyệt tất cả
+      </button>
+    </form>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <a th:href="@{/admin/reviews}" class="card-premium p-4 flex items-center justify-between hover:ring-2 hover:ring-indigo-200 dark:hover:ring-indigo-900 transition-all">
+      <div>
+        <p class="text-[10px] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">Tổng</p>
+        <p class="text-2xl font-bold text-gray-900 dark:text-white" th:text="${totalAll}">0</p>
+      </div>
+      <div class="w-10 h-10 bg-indigo-50 dark:bg-indigo-950/40 rounded-xl flex items-center justify-center">
+        <span class="material-symbols-outlined text-indigo-500 text-[20px]">reviews</span>
+      </div>
+    </a>
+    <a th:href="@{/admin/reviews(status=1)}" class="card-premium p-4 flex items-center justify-between hover:ring-2 hover:ring-green-200 dark:hover:ring-green-900 transition-all">
+      <div>
+        <p class="text-[10px] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">Hiển thị</p>
+        <p class="text-2xl font-bold text-green-600 dark:text-green-400" th:text="${totalVisible}">0</p>
+      </div>
+      <div class="w-10 h-10 bg-green-50 dark:bg-green-950/40 rounded-xl flex items-center justify-center">
+        <span class="material-symbols-outlined text-green-500 text-[20px]">visibility</span>
+      </div>
+    </a>
+    <a th:href="@{/admin/reviews(status=0)}" class="card-premium p-4 flex items-center justify-between hover:ring-2 hover:ring-slate-200 dark:hover:ring-slate-700 transition-all">
+      <div>
+        <p class="text-[10px] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">Đã ẩn</p>
+        <p class="text-2xl font-bold text-slate-500 dark:text-slate-400" th:text="${totalHidden}">0</p>
+      </div>
+      <div class="w-10 h-10 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center">
+        <span class="material-symbols-outlined text-slate-400 text-[20px]">visibility_off</span>
+      </div>
+    </a>
+    <!-- Average stars -->
+    <div class="card-premium p-4 flex items-center justify-between">
+      <div>
+        <p class="text-[10px] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">Rating TB</p>
+        <p class="text-2xl font-bold text-yellow-500" id="avg-rating-display">—</p>
+      </div>
+      <div class="w-10 h-10 bg-yellow-50 dark:bg-yellow-950/40 rounded-xl flex items-center justify-center">
+        <span class="material-symbols-outlined text-yellow-500 text-[20px]" style="font-variation-settings:'FILL' 1">star</span>
+      </div>
     </div>
   </div>
-  <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
-    <a th:href="@{/admin/dashboard}" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Tổng quan</span></a>
-    <div class="pt-4 pb-1 px-4"><p class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">Kho hàng</p></div>
-    <a th:href="@{/admin/products}" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span>Sản phẩm</span></a>
-    <a th:href="@{/admin/categories}" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">category</span><span>Danh mục</span></a>
-    <a th:href="@{/admin/brands}" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">sell</span><span>Thương hiệu</span></a>
-    <div class="pt-4 pb-1 px-4"><p class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">Bán hàng</p></div>
-    <a th:href="@{/admin/orders}" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Đơn hàng</span></a>
-    <a th:href="@{/admin/users}" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">group</span><span>Khách hàng</span></a>
-    <div class="pt-4 pb-1 px-4"><p class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">Nội dung</p></div>
-    <a th:href="@{/admin/banners}" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">photo_library</span><span>Banner</span></a>
-    <a th:href="@{/admin/coupons}" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">local_offer</span><span>Mã giảm giá</span></a>
-    <a th:href="@{/admin/reviews}" class="sidebar-link active"><span class="material-symbols-outlined text-[20px]">reviews</span><span>Đánh giá</span></a>
-  </nav>
-  <div class="px-3 py-4 border-t border-gray-100">
-    <a href="/" class="sidebar-link"><span class="material-symbols-outlined text-[20px]">open_in_new</span><span>Xem trang web</span></a>
-  </div>
-</aside>
 
-<!-- HEADER -->
-<header class="fixed top-0 right-0 left-64 h-16 z-30 bg-white border-b border-gray-100 flex items-center justify-between px-6">
-  <h2 class="text-base font-semibold text-gray-800">Quản lý đánh giá</h2>
-  <div class="flex items-center gap-3">
-    <button class="relative p-2 rounded-lg hover:bg-gray-100 transition-colors">
-      <span class="material-symbols-outlined text-gray-600 text-[20px]">notifications</span>
-    </button>
-    <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-gray-100 cursor-pointer">
-      <div class="w-7 h-7 bg-indigo-100 rounded-full flex items-center justify-center">
-        <span class="material-symbols-outlined text-indigo-600 text-[16px]">person</span>
-      </div>
-      <span class="text-sm font-medium text-gray-700">Admin</span>
-    </div>
-  </div>
-</header>
+  <!-- Filters -->
+  <div class="card-premium p-4 flex flex-wrap items-center gap-3">
+    <span class="text-xs font-semibold text-slate-500">Lọc:</span>
 
-<!-- MAIN -->
-<main class="ml-64 pt-16 min-h-screen bg-gray-50">
-  <div class="p-8">
-
-    <!-- Stats -->
-    <div class="grid grid-cols-3 gap-5 mb-8">
-      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
-        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Tổng đánh giá</p>
-        <p class="text-2xl font-bold text-gray-900" th:text="${reviews != null ? reviews.size() : 0}">0</p>
-      </div>
-      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
-        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Đang hiển thị</p>
-        <p class="text-2xl font-bold text-green-600"
-           th:text="${reviews != null ? reviews.stream().filter(r -> r.status != null and r.status == 1).count() : 0}">0</p>
-      </div>
-      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
-        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Đã ẩn</p>
-        <p class="text-2xl font-bold text-gray-400"
-           th:text="${reviews != null ? reviews.stream().filter(r -> r.status == null or r.status == 0).count() : 0}">0</p>
-      </div>
+    <!-- Filter trạng thái -->
+    <div class="flex gap-1.5 flex-wrap">
+      <a th:href="@{/admin/reviews}"
+         th:classappend="${filterStatus == null} ? ' bg-indigo-600 text-white' : ' bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'"
+         class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Tất cả</a>
+      <a th:href="@{/admin/reviews(status=1)}"
+         th:classappend="${filterStatus != null and filterStatus == 1} ? ' bg-green-600 text-white' : ' bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'"
+         class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Hiển thị</a>
+      <a th:href="@{/admin/reviews(status=0)}"
+         th:classappend="${filterStatus != null and filterStatus == 0} ? ' bg-slate-600 text-white' : ' bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'"
+         class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Đã ẩn</a>
     </div>
 
-    <!-- Table -->
-    <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-      <div class="px-6 py-4 border-b border-gray-50 flex items-center justify-between">
-        <h3 class="font-semibold text-gray-900">Danh sách đánh giá</h3>
-        <input type="text" id="searchInput" placeholder="Tìm kiếm..."
-               oninput="filterTable()"
-               class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 w-56"/>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full" id="reviewTable">
-          <thead class="bg-gray-50 border-b border-gray-100">
-            <tr>
-              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Sản phẩm</th>
-              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Khách hàng</th>
-              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Đánh giá</th>
-              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Nội dung</th>
-              <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Ngày</th>
-              <th class="px-5 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">Trạng thái</th>
-              <th class="px-5 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-50">
-            <tr th:each="review : ${reviews}" class="hover:bg-gray-50 transition-colors review-row">
-              <!-- Sản phẩm -->
-              <td class="px-5 py-4">
-                <span class="text-sm font-medium text-gray-800 line-clamp-1"
-                      th:text="${review.product != null ? review.product.name : '—'}">Sản phẩm</span>
-              </td>
-              <!-- Khách hàng -->
-              <td class="px-5 py-4">
-                <span class="text-sm text-gray-600"
-                      th:text="${review.user != null ? review.user.name : 'Khách vãng lai'}">Khách</span>
-              </td>
-              <!-- Sao -->
-              <td class="px-5 py-4">
-                <div class="flex items-center gap-0.5">
-                  <th:block th:each="i : ${#numbers.sequence(1, 5)}">
-                    <span class="material-symbols-outlined text-[16px]"
-                          th:classappend="${review.rating != null and i <= review.rating} ? 'text-yellow-400' : 'text-gray-200'"
-                          style="font-variation-settings: 'FILL' 1">star</span>
-                  </th:block>
-                  <span class="text-xs text-gray-500 ml-1" th:text="${review.rating != null ? review.rating + '/5' : '—'}"></span>
+    <div class="h-4 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block"></div>
+
+    <!-- Filter rating -->
+    <div class="flex gap-1.5 items-center flex-wrap">
+      <span class="text-xs text-slate-400">Sao:</span>
+      <th:block th:each="s : ${#numbers.sequence(5, 1, -1)}">
+        <a th:href="@{/admin/reviews(rating=${s})}"
+           th:classappend="${filterRating != null and filterRating == s} ? ' bg-yellow-400 text-white' : ' bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-yellow-50 dark:hover:bg-yellow-950/30'"
+           class="inline-flex items-center gap-0.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[12px]" style="font-variation-settings:'FILL' 1">star</span>
+          <span th:text="${s}">5</span>
+        </a>
+      </th:block>
+    </div>
+
+    <!-- Search -->
+    <div class="ml-auto flex items-center gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-lg px-3 py-1.5">
+      <span class="material-symbols-outlined text-slate-400 text-[16px]">search</span>
+      <input type="text" id="review-search" placeholder="Tìm tên, sản phẩm, nội dung..."
+             class="bg-transparent border-none p-0 focus:ring-0 text-xs text-slate-700 dark:text-slate-300 outline-none w-48"/>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card-premium overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <h3 class="font-bold text-sm text-gray-900 dark:text-white">Danh sách đánh giá</h3>
+      <span class="text-[11px] text-slate-400" th:text="${#lists.size(reviews)} + ' đánh giá'">0 đánh giá</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="table-premium text-xs w-full" id="reviewTable">
+        <thead>
+          <tr>
+            <th class="px-5 py-3.5 text-left">Sản phẩm</th>
+            <th class="px-5 py-3.5 text-left">Khách hàng</th>
+            <th class="px-5 py-3.5 text-center w-28">Sao</th>
+            <th class="px-5 py-3.5 text-left">Nội dung & Trả lời</th>
+            <th class="px-5 py-3.5 text-left w-24">Ngày</th>
+            <th class="px-5 py-3.5 text-center w-24">Trạng thái</th>
+            <th class="px-5 py-3.5 text-center w-28">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          <tr th:each="review : ${reviews}"
+              class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors review-row group">
+
+            <!-- Sản phẩm -->
+            <td class="px-5 py-4 max-w-[160px]">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 flex-shrink-0">
+                  <img th:if="${review.product != null and review.product.thumbnail != null}"
+                       th:src="${review.product.thumbnail.startsWith('http') ? review.product.thumbnail : (review.product.thumbnail.startsWith('/') ? review.product.thumbnail : '/' + review.product.thumbnail)}"
+                       class="w-full h-full object-cover"
+                       onerror="this.src='https://placehold.co/32x32?text=?'"/>
+                  <div th:unless="${review.product != null and review.product.thumbnail != null}"
+                       class="w-full h-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-slate-300 text-[14px]">image</span>
+                  </div>
                 </div>
-              </td>
-              <!-- Nội dung -->
-              <td class="px-5 py-4 max-w-xs">
-                <p class="text-sm text-gray-600 line-clamp-2" th:text="${review.comment}">Nội dung</p>
-              </td>
-              <!-- Ngày -->
-              <td class="px-5 py-4 text-sm text-gray-500 whitespace-nowrap"
-                  th:text="${review.createdAt != null ? #temporals.format(review.createdAt, 'dd/MM/yyyy') : '—'}">—</td>
-              <!-- Trạng thái -->
-              <td class="px-5 py-4 text-center">
-                <span th:if="${review.status == 1}"
-                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">
-                  Hiển thị
-                </span>
-                <span th:unless="${review.status == 1}"
-                      class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500">
-                  Đã ẩn
-                </span>
-              </td>
-              <!-- Thao tác -->
-              <td class="px-5 py-4">
-                <div class="flex items-center justify-center gap-2">
-                  <form th:action="@{'/admin/reviews/toggle/' + ${review.id}}" method="post">
+                <div>
+                  <p class="font-semibold text-gray-900 dark:text-white truncate max-w-[110px]"
+                     th:text="${review.product != null ? review.product.name : '—'}">—</p>
+                  <a th:if="${review.product != null}"
+                     th:href="@{'/shop/detail/' + ${review.product.id}}"
+                     target="_blank"
+                     class="text-[10px] text-indigo-400 hover:text-indigo-600 flex items-center gap-0.5">
+                    <span class="material-symbols-outlined text-[11px]">open_in_new</span>Xem
+                  </a>
+                </div>
+              </div>
+            </td>
+
+            <!-- Khách hàng -->
+            <td class="px-5 py-4">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-full bg-indigo-50 dark:bg-indigo-950/40 flex items-center justify-center flex-shrink-0">
+                  <span class="material-symbols-outlined text-indigo-400 text-[14px]">person</span>
+                </div>
+                <div>
+                  <p class="font-semibold text-gray-800 dark:text-white"
+                     th:text="${review.user != null ? review.user.name : 'Khách vãng lai'}">Khách</p>
+                  <p class="text-[10px] text-slate-400"
+                     th:text="${review.user != null ? review.user.email : ''}">—</p>
+                </div>
+              </div>
+            </td>
+
+            <!-- Rating sao -->
+            <td class="px-5 py-4 text-center">
+              <div class="flex items-center justify-center gap-0.5 mb-0.5">
+                <th:block th:each="i : ${#numbers.sequence(1, 5)}">
+                  <span class="material-symbols-outlined text-[13px]"
+                        th:classappend="${review.rating != null and i <= review.rating} ? 'text-yellow-400' : 'text-slate-200 dark:text-slate-700'"
+                        style="font-variation-settings: 'FILL' 1">star</span>
+                </th:block>
+              </div>
+              <span class="text-[10px] text-slate-400 font-mono"
+                    th:text="${review.rating != null ? review.rating + '.0 / 5' : '—'}"></span>
+            </td>
+
+            <!-- Nội dung & Reply -->
+            <td class="px-5 py-4 max-w-xs">
+              <!-- Comment -->
+              <p class="text-gray-700 dark:text-slate-300 text-xs leading-relaxed mb-2"
+                 th:text="${review.comment != null ? #strings.abbreviate(review.comment, 120) : '—'}">—</p>
+              <!-- Admin reply hiển thị nếu có -->
+              <div th:if="${review.adminReply != null and !#strings.isEmpty(review.adminReply)}"
+                   class="bg-indigo-50 dark:bg-indigo-950/30 border-l-2 border-indigo-400 pl-2 py-1 rounded-r text-[10px] text-indigo-700 dark:text-indigo-300 mb-2">
+                <span class="font-bold">Trả lời:</span>
+                <span th:text="${#strings.abbreviate(review.adminReply, 80)}">—</span>
+              </div>
+              <!-- Form trả lời -->
+              <details class="group/reply">
+                <summary class="text-[10px] text-indigo-500 hover:text-indigo-700 cursor-pointer font-semibold select-none flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[12px]">reply</span>
+                  <span th:text="${review.adminReply != null and !#strings.isEmpty(review.adminReply)} ? 'Sửa trả lời' : 'Trả lời'">Trả lời</span>
+                </summary>
+                <form th:action="@{'/admin/reviews/reply/' + ${review.id}}" method="post" class="mt-2 space-y-1.5">
+                  <textarea name="adminReply" rows="2"
+                            th:text="${review.adminReply}"
+                            class="w-full text-[11px] border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none focus:border-indigo-400 bg-white dark:bg-slate-900 text-gray-800 dark:text-slate-200 resize-none"
+                            placeholder="Nhập phản hồi của admin..."></textarea>
+                  <div class="flex gap-1.5">
                     <button type="submit"
-                            th:title="${review.status == 1 ? 'Ẩn đánh giá' : 'Hiện đánh giá'}"
-                            class="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
-                      <span class="material-symbols-outlined text-[18px]"
-                            th:classappend="${review.status == 1} ? 'text-yellow-500' : 'text-green-500'"
-                            th:text="${review.status == 1 ? 'visibility_off' : 'visibility'}">visibility</span>
+                            class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold transition-colors">
+                      Lưu
                     </button>
-                  </form>
-                  <form th:action="@{'/admin/reviews/delete/' + ${review.id}}" method="post"
-                        onsubmit="return confirm('Xóa đánh giá này?')">
-                    <button type="submit" class="p-1.5 rounded-lg hover:bg-red-50 transition-colors">
-                      <span class="material-symbols-outlined text-[18px] text-red-400">delete</span>
+                    <button type="submit" name="adminReply" value=""
+                            class="px-3 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-400 rounded text-[10px] font-semibold transition-colors">
+                      Xóa reply
                     </button>
-                  </form>
-                </div>
-              </td>
-            </tr>
-            <tr th:if="${reviews == null or #lists.isEmpty(reviews)}">
-              <td colspan="7" class="px-6 py-16 text-center text-sm text-gray-400">Chưa có đánh giá nào</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                  </div>
+                </form>
+              </details>
+            </td>
+
+            <!-- Ngày -->
+            <td class="px-5 py-4 text-gray-500 dark:text-slate-400 whitespace-nowrap"
+                th:text="${review.createdAt != null ? #temporals.format(review.createdAt, 'dd/MM/yyyy HH:mm') : '—'}">—</td>
+
+            <!-- Trạng thái -->
+            <td class="px-5 py-4 text-center">
+              <span th:if="${review.status == 1}"
+                    class="inline-flex items-center px-2 py-0.5 rounded-full font-bold bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1 animate-pulse"></span>Hiển thị
+              </span>
+              <span th:unless="${review.status == 1}"
+                    class="inline-flex items-center px-2 py-0.5 rounded-full font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mr-1"></span>Ẩn
+              </span>
+            </td>
+
+            <!-- Thao tác -->
+            <td class="px-5 py-4">
+              <div class="flex items-center justify-center gap-1">
+                <!-- Toggle ẩn/hiện -->
+                <form th:action="@{'/admin/reviews/toggle/' + ${review.id}}" method="post">
+                  <button type="submit"
+                          th:title="${review.status == 1 ? 'Ẩn đánh giá' : 'Hiện đánh giá'}"
+                          th:class="${review.status == 1}
+                            ? 'inline-flex items-center justify-center w-8 h-8 rounded-lg text-amber-500 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900 transition-colors'
+                            : 'inline-flex items-center justify-center w-8 h-8 rounded-lg text-green-600 bg-green-50 dark:bg-green-950/40 hover:bg-green-100 dark:hover:bg-green-900 transition-colors'">
+                    <span class="material-symbols-outlined text-[16px]"
+                          th:text="${review.status == 1 ? 'visibility_off' : 'visibility'}">visibility</span>
+                  </button>
+                </form>
+                <!-- Xóa -->
+                <form th:action="@{'/admin/reviews/delete/' + ${review.id}}" method="post">
+                  <button type="submit"
+                          class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-red-400 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900 transition-colors"
+                          title="Xóa đánh giá">
+                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Empty state -->
+          <tr th:if="${reviews == null or #lists.isEmpty(reviews)}">
+            <td colspan="7" class="px-6 py-16 text-center text-gray-400">
+              <span class="material-symbols-outlined text-[56px] block mb-3 text-slate-200 dark:text-slate-700">rate_review</span>
+              <p class="font-semibold text-sm mb-1">Chưa có đánh giá nào</p>
+              <p class="text-xs text-slate-400">Đánh giá từ khách hàng sẽ xuất hiện ở đây.</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
-</main>
+
+</div>
 
 <script>
-  function filterTable() {
-    const q = document.getElementById('searchInput').value.toLowerCase();
+  // Search live
+  document.getElementById('review-search').addEventListener('input', function () {
+    const q = this.value.toLowerCase().trim();
     document.querySelectorAll('.review-row').forEach(row => {
       row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
     });
-  }
-  const params = new URLSearchParams(window.location.search);
-  if (params.has('success') || params.has('deleted')) {
-    const toast = document.createElement('div');
-    toast.className = 'fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 bg-gray-900 text-white text-sm rounded-xl shadow-lg';
-    toast.innerHTML = '<span class="material-symbols-outlined text-[18px]">check_circle</span><span>' + (params.has('deleted') ? 'Đã xóa!' : 'Cập nhật thành công!') + '</span>';
-    document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 3000);
-  }
+  });
+
+  // Tính rating trung bình từ các row hiển thị
+  document.addEventListener('DOMContentLoaded', function () {
+    const stars = [];
+    document.querySelectorAll('.review-row').forEach(row => {
+      const ratingEl = row.querySelector('td:nth-child(3) span.font-mono');
+      if (ratingEl) {
+        const val = parseFloat(ratingEl.textContent);
+        if (!isNaN(val)) stars.push(val);
+      }
+    });
+
+    const avgEl = document.getElementById('avg-rating-display');
+    if (stars.length > 0) {
+      const avg = (stars.reduce((a, b) => a + b, 0) / stars.length).toFixed(1);
+      avgEl.textContent = avg + ' ★';
+    } else {
+      avgEl.textContent = '—';
+    }
+  });
 </script>
 </body>
 </html>

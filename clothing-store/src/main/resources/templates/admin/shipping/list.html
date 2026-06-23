@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin/layout :: adminLayout(~{::title}, 'shipping', ~{::#main-content})}">
+<head><title>Phí vận chuyển - Atelier Admin</title></head>
+<body>
+<div id="main-content" class="p-6 space-y-6">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-1.5 text-xs text-gray-400 dark:text-slate-500 mb-1">
+        <a th:href="@{/admin/dashboard}" class="hover:text-slate-600 dark:hover:text-slate-300">Tổng quan</a>
+        <span>/</span>
+        <span class="text-slate-600 dark:text-slate-300">Phí vận chuyển</span>
+      </div>
+      <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Quản lý phí vận chuyển</h2>
+      <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Cấu hình phí vận chuyển theo khu vực và ngưỡng miễn phí.</p>
+    </div>
+    <a th:href="@{/admin/shipping/create}"
+       class="inline-flex items-center gap-1.5 px-3 py-2 bg-indigo-600 text-white text-xs font-bold rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">
+      <span class="material-symbols-outlined text-[16px]">add</span>Thêm khu vực
+    </a>
+  </div>
+
+  <!-- Stats cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+    <!-- Tổng khu vực -->
+    <div class="card-premium p-5 flex items-center justify-between">
+      <div>
+        <p class="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">Tổng khu vực</p>
+        <p class="text-2xl font-bold text-gray-900 dark:text-white"
+           th:text="${shippingZones != null ? #lists.size(shippingZones) : 0}">0</p>
+      </div>
+      <div class="w-12 h-12 bg-indigo-50 dark:bg-indigo-950/40 rounded-xl flex items-center justify-center">
+        <span class="material-symbols-outlined text-indigo-600 dark:text-indigo-400 text-[24px]">map</span>
+      </div>
+    </div>
+
+    <!-- Đang hoạt động -->
+    <div class="card-premium p-5 flex items-center justify-between">
+      <div>
+        <p class="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">Đang hoạt động</p>
+        <p class="text-2xl font-bold text-green-600 dark:text-green-400" id="active-count">0</p>
+      </div>
+      <div class="w-12 h-12 bg-green-50 dark:bg-green-950/40 rounded-xl flex items-center justify-center">
+        <span class="material-symbols-outlined text-green-600 dark:text-green-400 text-[24px]">local_shipping</span>
+      </div>
+    </div>
+
+    <!-- Có miễn phí -->
+    <div class="card-premium p-5 flex items-center justify-between">
+      <div>
+        <p class="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">Có ngưỡng miễn phí</p>
+        <p class="text-2xl font-bold text-amber-600 dark:text-amber-400" id="free-count">0</p>
+      </div>
+      <div class="w-12 h-12 bg-amber-50 dark:bg-amber-950/40 rounded-xl flex items-center justify-center">
+        <span class="material-symbols-outlined text-amber-600 dark:text-amber-400 text-[24px]">sell</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card-premium overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <h3 class="font-bold text-sm text-gray-900 dark:text-white">Danh sách khu vực giao hàng</h3>
+      <span class="text-[11px] text-slate-400"
+            th:text="${shippingZones != null ? #lists.size(shippingZones) + ' khu vực' : '0 khu vực'}">0 khu vực</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="table-premium text-xs" id="shipping-table">
+        <thead>
+          <tr>
+            <th class="px-5 py-3.5 text-left">Khu vực</th>
+            <th class="px-5 py-3.5 text-left">Tỉnh / TP</th>
+            <th class="px-5 py-3.5 text-right">Phí vận chuyển</th>
+            <th class="px-5 py-3.5 text-right">Miễn phí từ</th>
+            <th class="px-5 py-3.5 text-center">Thời gian</th>
+            <th class="px-5 py-3.5 text-center">Trạng thái</th>
+            <th class="px-5 py-3.5 text-center">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+
+          <tr th:each="zone : ${shippingZones}"
+              class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+              th:data-status="${zone.status}"
+              th:data-free="${zone.freeFromAmount != null ? 'yes' : 'no'}">
+
+            <!-- Tên khu vực -->
+            <td class="px-5 py-4">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 flex items-center justify-center flex-shrink-0">
+                  <span class="material-symbols-outlined text-indigo-500 text-[16px]">local_shipping</span>
+                </div>
+                <div>
+                  <p class="font-bold text-gray-900 dark:text-white" th:text="${zone.regionName}">Khu vực</p>
+                  <p class="text-[10px] text-slate-400 mt-0.5" th:if="${zone.note != null and !#strings.isEmpty(zone.note)}"
+                     th:text="${#strings.abbreviate(zone.note, 50)}">—</p>
+                </div>
+              </div>
+            </td>
+
+            <!-- Tỉnh / TP -->
+            <td class="px-5 py-4 text-gray-600 dark:text-slate-400"
+                th:text="${zone.province != null and !#strings.isEmpty(zone.province) ? zone.province : 'Toàn quốc'}">—</td>
+
+            <!-- Phí vận chuyển -->
+            <td class="px-5 py-4 text-right">
+              <span th:if="${zone.shippingFee != null and zone.shippingFee.intValue() == 0}"
+                    class="inline-flex items-center px-2 py-0.5 rounded-full bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 font-bold">
+                Miễn phí
+              </span>
+              <span th:unless="${zone.shippingFee == null or zone.shippingFee.intValue() == 0}"
+                    class="font-bold text-gray-900 dark:text-white"
+                    th:text="${#numbers.formatDecimal(zone.shippingFee, 0, 'COMMA', 0, 'POINT') + ' ₫'}">—</span>
+            </td>
+
+            <!-- Miễn phí từ -->
+            <td class="px-5 py-4 text-right text-gray-500 dark:text-slate-400"
+                th:text="${zone.freeFromAmount != null ? #numbers.formatDecimal(zone.freeFromAmount, 0, 'COMMA', 0, 'POINT') + ' ₫' : '—'}">—</td>
+
+            <!-- Thời gian giao -->
+            <td class="px-5 py-4 text-center text-gray-500 dark:text-slate-400"
+                th:text="${zone.estimatedDays != null ? zone.estimatedDays + ' ngày' : '—'}">—</td>
+
+            <!-- Trạng thái -->
+            <td class="px-5 py-4 text-center">
+              <span th:if="${zone.status == 1}"
+                    class="inline-flex items-center px-2 py-0.5 rounded-full font-bold bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1 animate-pulse"></span>Hoạt động
+              </span>
+              <span th:unless="${zone.status == 1}"
+                    class="inline-flex items-center px-2 py-0.5 rounded-full font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mr-1"></span>Tắt
+              </span>
+            </td>
+
+            <!-- Thao tác -->
+            <td class="px-5 py-4">
+              <div class="flex items-center justify-center gap-1">
+                <!-- Chỉnh sửa -->
+                <a th:href="@{'/admin/shipping/edit/' + ${zone.id}}"
+                   class="inline-flex items-center justify-center w-8 h-8 text-indigo-600 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900 rounded-lg transition-colors"
+                   title="Chỉnh sửa">
+                  <span class="material-symbols-outlined text-[16px]">edit</span>
+                </a>
+                <!-- Toggle bật/tắt -->
+                <form th:action="@{'/admin/shipping/toggle/' + ${zone.id}}" method="post" class="inline">
+                  <button type="submit"
+                          th:class="${zone.status == 1 ? 'inline-flex items-center justify-center w-8 h-8 text-amber-600 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900 rounded-lg transition-colors' : 'inline-flex items-center justify-center w-8 h-8 text-green-600 bg-green-50 dark:bg-green-950/40 hover:bg-green-100 dark:hover:bg-green-900 rounded-lg transition-colors'}"
+                          th:title="${zone.status == 1 ? 'Tắt khu vực' : 'Bật khu vực'}">
+                    <span class="material-symbols-outlined text-[16px]"
+                          th:text="${zone.status == 1 ? 'pause_circle' : 'play_circle'}">pause_circle</span>
+                  </button>
+                </form>
+                <!-- Xóa -->
+                <form th:action="@{'/admin/shipping/delete/' + ${zone.id}}" method="post" class="inline">
+                  <button type="submit"
+                          class="inline-flex items-center justify-center w-8 h-8 text-red-500 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900 rounded-lg transition-colors"
+                          title="Xóa khu vực">
+                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Empty state -->
+          <tr th:if="${shippingZones == null or #lists.isEmpty(shippingZones)}">
+            <td colspan="7" class="px-6 py-20 text-center text-gray-400">
+              <span class="material-symbols-outlined text-[56px] block mb-3 text-slate-200 dark:text-slate-700">local_shipping</span>
+              <p class="font-semibold text-sm mb-2">Chưa có khu vực giao hàng nào</p>
+              <p class="text-xs text-slate-400 mb-4">Tạo khu vực đầu tiên để cấu hình phí vận chuyển cho khách hàng.</p>
+              <a th:href="@{/admin/shipping/create}"
+                 class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition-colors">
+                <span class="material-symbols-outlined text-[14px]">add</span>Thêm khu vực đầu tiên
+              </a>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Tính toán thống kê từ table rows
+    const rows = document.querySelectorAll('#shipping-table tbody tr[data-status]');
+    let activeCount = 0;
+    let freeCount = 0;
+
+    rows.forEach(row => {
+      if (row.dataset.status === '1') activeCount++;
+      if (row.dataset.free === 'yes') freeCount++;
+    });
+
+    const activeEl = document.getElementById('active-count');
+    const freeEl = document.getElementById('free-count');
+    if (activeEl) activeEl.innerText = activeCount;
+    if (freeEl) freeEl.innerText = freeCount;
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin/layout :: adminLayout(~{::title}, 'logs', ~{::#main-content})}">
+<head><title>Nhật ký hoạt động - Atelier Admin</title></head>
+<body>
+<div id="main-content" class="p-6 space-y-6">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-1.5 text-xs text-gray-400 dark:text-slate-500 mb-1">
+        <a th:href="@{/admin/dashboard}" class="hover:text-slate-600 dark:hover:text-slate-300">Tổng quan</a>
+        <span>/</span>
+        <span class="text-slate-600 dark:text-slate-300">Nhật ký hoạt động</span>
+      </div>
+      <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Nhật ký hoạt động</h2>
+      <p class="text-xs text-gray-500 mt-0.5">
+        Lịch sử mọi thao tác quản trị —
+        <span class="font-semibold text-gray-700 dark:text-slate-300"
+              th:text="${totalLogs}">0</span> bản ghi tổng cộng
+        <span th:if="${limit < totalLogs}"
+              class="text-indigo-500">
+          (đang hiển thị <span th:text="${limit}">500</span> mới nhất —
+          <a th:href="@{/admin/logs(limit=${totalLogs})}" class="underline hover:text-indigo-700">xem tất cả</a>)
+        </span>
+      </p>
+    </div>
+    <form th:action="@{/admin/logs/clear}" method="post" id="clear-form">
+      <button type="submit"
+              class="inline-flex items-center gap-1.5 px-3 py-2 bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 text-xs font-bold rounded-lg border border-red-100 dark:border-red-900/50 hover:bg-red-100 transition-colors">
+        <span class="material-symbols-outlined text-[16px]">delete_sweep</span>Xóa tất cả nhật ký
+      </button>
+    </form>
+  </div>
+
+  <!-- Filter toolbar -->
+  <div class="card-premium p-4 flex flex-col sm:flex-row gap-3 items-center">
+    <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-lg px-3 py-2 w-full sm:max-w-sm">
+      <span class="material-symbols-outlined text-slate-400 text-[18px]">search</span>
+      <input type="text" id="log-search" placeholder="Tìm theo hành động, người dùng, mô tả..."
+             class="bg-transparent border-none p-0 focus:ring-0 text-xs text-slate-700 dark:text-slate-300 outline-none w-full"/>
+    </div>
+    <select id="log-type-filter" class="form-input-premium py-1.5 px-3 text-xs w-full sm:w-auto">
+      <option value="">Tất cả loại</option>
+      <option value="CREATE">Thêm mới</option>
+      <option value="UPDATE">Cập nhật</option>
+      <option value="DELETE">Xóa</option>
+      <option value="LOGIN">Đăng nhập</option>
+      <option value="RESTORE">Khôi phục</option>
+    </select>
+    <select id="log-entity-filter" class="form-input-premium py-1.5 px-3 text-xs w-full sm:w-auto">
+      <option value="">Tất cả đối tượng</option>
+      <option value="Sản phẩm">Sản phẩm</option>
+      <option value="Đơn hàng">Đơn hàng</option>
+      <option value="Danh mục">Danh mục</option>
+      <option value="Thương hiệu">Thương hiệu</option>
+      <option value="Banner">Banner</option>
+      <option value="Mã giảm giá">Mã giảm giá</option>
+      <option value="Đánh giá">Đánh giá</option>
+      <option value="Vận chuyển">Vận chuyển</option>
+    </select>
+    <span class="text-[11px] text-slate-400 ml-auto whitespace-nowrap hidden sm:block"
+          id="visible-count"></span>
+  </div>
+
+  <!-- Logs Table -->
+  <div class="card-premium overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="table-premium text-xs" id="log-table">
+        <thead>
+          <tr>
+            <th class="px-4 py-3.5 text-left w-10">#</th>
+            <th class="px-4 py-3.5 text-left w-32">Thời gian</th>
+            <th class="px-4 py-3.5 text-left">Người thực hiện</th>
+            <th class="px-4 py-3.5 text-left w-28">Loại</th>
+            <th class="px-4 py-3.5 text-left w-28">Đối tượng</th>
+            <th class="px-4 py-3.5 text-left">Mô tả chi tiết</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800" id="log-tbody">
+          <tr th:each="log, stat : ${logs}"
+              class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors log-row"
+              th:data-type="${log.actionType}"
+              th:data-entity="${log.entityType}">
+
+            <!-- # -->
+            <td class="px-4 py-3 text-gray-400 font-mono text-[10px]"
+                th:text="${stat.count}">1</td>
+
+            <!-- Thời gian -->
+            <td class="px-4 py-3 text-gray-500 whitespace-nowrap text-[10px]"
+                th:text="${log.createdAt != null ? #temporals.format(log.createdAt, 'dd/MM/yy HH:mm') : '—'}">—</td>
+
+            <!-- Người thực hiện -->
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-950/40 flex items-center justify-center flex-shrink-0">
+                  <span class="text-indigo-600 dark:text-indigo-400 text-[10px] font-bold"
+                        th:text="${log.username != null and !log.username.isEmpty() ? log.username.substring(0,1).toUpperCase() : 'A'}">A</span>
+                </div>
+                <span class="font-semibold text-gray-700 dark:text-slate-300 truncate max-w-[120px]"
+                      th:text="${log.username ?: 'Hệ thống'}">Admin</span>
+              </div>
+            </td>
+
+            <!-- Loại hành động -->
+            <td class="px-4 py-3">
+              <span th:if="${log.actionType == 'CREATE'}"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400">
+                <span class="material-symbols-outlined text-[11px]">add_circle</span>Thêm
+              </span>
+              <span th:if="${log.actionType == 'UPDATE'}"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400">
+                <span class="material-symbols-outlined text-[11px]">edit</span>Sửa
+              </span>
+              <span th:if="${log.actionType == 'DELETE'}"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400">
+                <span class="material-symbols-outlined text-[11px]">delete</span>Xóa
+              </span>
+              <span th:if="${log.actionType == 'LOGIN'}"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400">
+                <span class="material-symbols-outlined text-[11px]">login</span>Login
+              </span>
+              <span th:if="${log.actionType == 'RESTORE'}"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400">
+                <span class="material-symbols-outlined text-[11px]">restore</span>Khôi phục
+              </span>
+              <span th:if="${log.actionType == 'OTHER'}"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                <span class="material-symbols-outlined text-[11px]">more_horiz</span>
+                <span th:text="${#strings.abbreviate(log.action ?: '—', 12)}">—</span>
+              </span>
+            </td>
+
+            <!-- Đối tượng -->
+            <td class="px-4 py-3">
+              <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-semibold"
+                    th:text="${log.entityType}">—</span>
+            </td>
+
+            <!-- Mô tả -->
+            <td class="px-4 py-3 text-gray-600 dark:text-slate-400 max-w-sm">
+              <p class="line-clamp-2 leading-relaxed" th:text="${log.description ?: '—'}">—</p>
+            </td>
+          </tr>
+
+          <!-- Empty state -->
+          <tr th:if="${logs == null or #lists.isEmpty(logs)}">
+            <td colspan="6" class="px-6 py-20 text-center text-gray-400">
+              <span class="material-symbols-outlined text-[56px] block mb-3 text-slate-200 dark:text-slate-700">history</span>
+              <p class="font-semibold text-sm mb-1">Chưa có nhật ký nào</p>
+              <p class="text-[11px]">Các thao tác quản trị sẽ được ghi lại tại đây.</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="px-5 py-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-gray-400 flex items-center justify-between">
+      <span>Hiển thị <span class="font-bold text-gray-700 dark:text-slate-300" id="shown-count"
+                           th:text="${logs != null ? #lists.size(logs) : 0}">0</span> bản ghi</span>
+      <div class="flex gap-2">
+        <a th:href="@{/admin/logs(limit=100)}"
+           th:class="${limit == 100 ? 'px-2.5 py-1 rounded text-[10px] font-bold bg-indigo-600 text-white' : 'px-2.5 py-1 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700'}">100</a>
+        <a th:href="@{/admin/logs(limit=500)}"
+           th:class="${limit == 500 ? 'px-2.5 py-1 rounded text-[10px] font-bold bg-indigo-600 text-white' : 'px-2.5 py-1 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700'}">500</a>
+        <a th:href="@{/admin/logs(limit=9999)}"
+           th:class="${limit >= 9999 ? 'px-2.5 py-1 rounded text-[10px] font-bold bg-indigo-600 text-white' : 'px-2.5 py-1 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700'}">Tất cả</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Confirm xóa nhật ký
+    document.getElementById('clear-form')?.addEventListener('submit', function(e) {
+      if (this.dataset.confirmed === 'true') return;
+      e.preventDefault();
+      Swal.fire({
+        icon: 'warning',
+        title: 'Xóa toàn bộ nhật ký?',
+        text: 'Hành động này không thể hoàn tác!',
+        showCancelButton: true,
+        confirmButtonText: 'Xóa tất cả',
+        cancelButtonText: 'Hủy',
+        confirmButtonColor: '#dc2626',
+      }).then(r => {
+        if (r.isConfirmed) {
+          this.dataset.confirmed = 'true';
+          this.submit();
+        }
+      });
+    });
+
+    // Filter live
+    const searchInput  = document.getElementById('log-search');
+    const typeFilter   = document.getElementById('log-type-filter');
+    const entityFilter = document.getElementById('log-entity-filter');
+
+    function applyFilter() {
+      const q      = searchInput.value.toLowerCase().trim();
+      const type   = typeFilter.value;
+      const entity = entityFilter.value;
+      let visible = 0;
+
+      document.querySelectorAll('.log-row').forEach(row => {
+        const matchQ      = !q      || row.textContent.toLowerCase().includes(q);
+        const matchType   = !type   || row.dataset.type === type;
+        const matchEntity = !entity || row.dataset.entity === entity;
+        const show = matchQ && matchType && matchEntity;
+        row.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+
+      const countEl = document.getElementById('visible-count');
+      const shownEl = document.getElementById('shown-count');
+      if (countEl) countEl.textContent = `Đang hiển thị ${visible} bản ghi`;
+      if (shownEl) shownEl.textContent = visible;
+    }
+
+    searchInput?.addEventListener('input', applyFilter);
+    typeFilter?.addEventListener('change', applyFilter);
+    entityFilter?.addEventListener('change', applyFilter);
+    applyFilter();
+  });
+</script>
+</body>
+</html>
