@@ -20,6 +20,9 @@ public class AuthController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private CartController cartController;  // để merge giỏ hàng khi đăng nhập
+
     // ===================== LOGIN =====================
 
     @GetMapping("/login")
@@ -62,6 +65,11 @@ public class AuthController {
 
         // Lưu user vào session
         session.setAttribute("currentUser", user);
+
+        // Merge giỏ hàng session (nếu có) vào giỏ DB của user
+        if (user.getRole() == null || user.getRole() != 1) {
+            cartController.mergeSessionCartToDb(user, session);
+        }
 
         // Phân luồng: role=1 → admin, role=0 → user
         if (user.getRole() != null && user.getRole() == 1) {

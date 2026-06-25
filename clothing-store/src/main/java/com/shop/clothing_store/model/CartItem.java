@@ -18,6 +18,12 @@ public class CartItem {
 
     private Integer quantity;
 
+    /** Màu sắc đã chọn (null nếu sản phẩm không có phân loại màu) */
+    private String color;
+
+    /** Size đã chọn (null nếu sản phẩm không có phân loại size) */
+    private String size;
+
     @ManyToOne
     @JoinColumn(name = "cart_id")
     private Cart cart;
@@ -30,45 +36,26 @@ public class CartItem {
     @JoinColumn(name = "attribute_id")
     private ProductAttribute attribute;
 
-    // Getter Setter
+    // ===== Getter Setter =====
 
-    public Integer getId() {
-        return id;
-    }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
+    public Integer getQuantity() { return quantity; }
+    public void setQuantity(Integer quantity) { this.quantity = quantity; }
 
-    public Integer getQuantity() {
-        return quantity;
-    }
+    public String getColor() { return color; }
+    public void setColor(String color) { this.color = color; }
 
-    public void setQuantity(Integer quantity) {
-        this.quantity = quantity;
-    }
+    public String getSize() { return size; }
+    public void setSize(String size) { this.size = size; }
 
-    public Cart getCart() {
-        return cart;
-    }
+    public Cart getCart() { return cart; }
+    public void setCart(Cart cart) { this.cart = cart; }
 
-    public void setCart(Cart cart) {
-        this.cart = cart;
-    }
+    public Product getProduct() { return product; }
+    public void setProduct(Product product) { this.product = product; }
 
-    public Product getProduct() {
-        return product;
-    }
-
-    public void setProduct(Product product) {
-        this.product = product;
-    }
-
-    public ProductAttribute getAttribute() {
-        return attribute;
-    }
-
-    public void setAttribute(ProductAttribute attribute) {
-        this.attribute = attribute;
-    }
+    public ProductAttribute getAttribute() { return attribute; }
+    public void setAttribute(ProductAttribute attribute) { this.attribute = attribute; }
 }

@@ -243,9 +243,16 @@
                     th:alt="${p.name}"
                     onerror="this.style.display='none';"
                   />
-                  <!-- Ảnh hover (ảnh thứ 2 trong album nếu có) -->
+                  <!-- Ảnh hover -->
                   <img
-                    th:if="${p.productImages != null and !p.productImages.isEmpty()}"
+                    th:if="${p.hoverImage != null and !p.hoverImage.isEmpty()}"
+                    th:src="${p.hoverImage.startsWith('http') ? p.hoverImage : (p.hoverImage.startsWith('/') ? p.hoverImage : '/' + p.hoverImage)}"
+                    class="w-full h-full object-cover absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+                    th:alt="${p.name}"
+                    onerror="this.style.display='none';"
+                  />
+                  <img
+                    th:if="${(p.hoverImage == null or p.hoverImage.isEmpty()) and p.productImages != null and !p.productImages.isEmpty()}"
                     th:src="${p.productImages[0].imageUrl != null ? (p.productImages[0].imageUrl.startsWith('http') ? p.productImages[0].imageUrl : (p.productImages[0].imageUrl.startsWith('/') ? p.productImages[0].imageUrl : '/' + p.productImages[0].imageUrl)) : ''}"
                     class="w-full h-full object-cover absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
                     th:alt="${p.name}"

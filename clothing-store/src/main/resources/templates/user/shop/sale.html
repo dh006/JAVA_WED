@@ -6,13 +6,14 @@
     <title>ATELIER | ARCHIVE SALE 2024</title>
 
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap"
       rel="stylesheet"
     />
 
@@ -105,29 +106,11 @@
             >
               All Pieces
             </a>
-            <a
-              th:href="@{/shop(category='Tops')}"
-              th:class="${currentCategory == 'Tops'} ? 'filter-link filter-active text-[10px] uppercase tracking-widest font-bold' : 'filter-link text-[10px] uppercase tracking-widest text-gray-400 hover:text-black'"
+            <a th:each="cat : ${categories}"
+               th:href="@{/shop(category=${cat.id})}"
+               th:text="${cat.name}"
+               class="filter-link text-[10px] uppercase tracking-widest text-gray-400 hover:text-black transition-colors"
             >
-              Tops
-            </a>
-            <a
-              th:href="@{/shop(category='Bottoms')}"
-              th:class="${currentCategory == 'Bottoms'} ? 'filter-link filter-active text-[10px] uppercase tracking-widest font-bold' : 'filter-link text-[10px] uppercase tracking-widest text-gray-400 hover:text-black'"
-            >
-              Bottoms
-            </a>
-            <a
-              th:href="@{/shop(category='Outerwear')}"
-              th:class="${currentCategory == 'Outerwear'} ? 'filter-link filter-active text-[10px] uppercase tracking-widest font-bold' : 'filter-link text-[10px] uppercase tracking-widest text-gray-400 hover:text-black'"
-            >
-              Outerwear
-            </a>
-            <a
-              th:href="@{/shop(category='Accessories')}"
-              th:class="${currentCategory == 'Accessories'} ? 'filter-link filter-active text-[10px] uppercase tracking-widest font-bold' : 'filter-link text-[10px] uppercase tracking-widest text-gray-400 hover:text-black'"
-            >
-              Accessories
             </a>
           </div>
 

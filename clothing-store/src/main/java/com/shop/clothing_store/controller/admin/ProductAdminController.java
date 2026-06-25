@@ -115,6 +115,7 @@ public class ProductAdminController {
                         @RequestParam(value = "fileImage", required = false) MultipartFile fileImage,
                         @RequestParam(value = "albumFiles", required = false) MultipartFile[] albumFiles,
                         @RequestParam(value = "albumUrls", required = false) List<String> albumUrls,
+                        @RequestParam(value = "sizeGuideFile", required = false) MultipartFile sizeGuideFile,
                         HttpSession session) throws IOException {
 
         // A. Anh dai dien
@@ -122,6 +123,13 @@ public class ProductAdminController {
             String fileName = UUID.randomUUID() + "_" + fileImage.getOriginalFilename();
             saveFile(fileImage, fileName);
             product.setThumbnail("/uploads/" + fileName);
+        }
+
+        // A2. Size guide file
+        if (sizeGuideFile != null && !sizeGuideFile.isEmpty()) {
+            String sgFileName = UUID.randomUUID() + "_sizeguide_" + sizeGuideFile.getOriginalFilename();
+            saveFile(sizeGuideFile, sgFileName);
+            product.setSizeGuideImage("/uploads/" + sgFileName);
         }
 
         // B. Album anh tu URL
@@ -169,7 +177,7 @@ public class ProductAdminController {
         // E. Attributes
         if (product.getAttributes() != null) {
             product.getAttributes().removeIf(attr ->
-                attr.getColor() == null || attr.getColor().isBlank());
+                attr.getSize() == null || attr.getSize().isBlank());
             for (ProductAttribute attr : product.getAttributes()) {
                 attr.setProduct(product);
             }
@@ -215,9 +223,10 @@ public class ProductAdminController {
                          @ModelAttribute Product product,
                          @RequestParam(value = "fileImage", required = false) MultipartFile fileImage,
                          @RequestParam(value = "thumbnailUrl", required = false) String thumbnailUrl,
-                         @RequestParam(value = "productImages", required = false) MultipartFile[] productImages,
+                         @RequestParam(value = "albumFiles", required = false) MultipartFile[] productImages,
                          @RequestParam(value = "albumUrls", required = false) List<String> albumUrls,
                          @RequestParam(value = "deleteImageIds", required = false) List<Integer> deleteImageIds,
+                         @RequestParam(value = "sizeGuideFile", required = false) MultipartFile sizeGuideFile,
                          HttpSession session) throws IOException {
         
         Product existingProduct = productRepository.findById(id)
@@ -238,6 +247,7 @@ public class ProductAdminController {
         existingProduct.setMetaTitle(product.getMetaTitle());
         existingProduct.setMetaDescription(product.getMetaDescription());
         existingProduct.setOgImage(product.getOgImage());
+        existingProduct.setHoverImage(product.getHoverImage());
         existingProduct.setCategory(
             product.getCategory() != null && product.getCategory().getId() != null
                 ? categoryRepository.findById(product.getCategory().getId()).orElse(null) : null
@@ -257,6 +267,15 @@ public class ProductAdminController {
             existingProduct.setThumbnail("/uploads/" + fileName);
         } else if (thumbnailUrl != null && !thumbnailUrl.isBlank()) {
             existingProduct.setThumbnail(thumbnailUrl.trim());
+        }
+
+        // B2. Size guide
+        if (sizeGuideFile != null && !sizeGuideFile.isEmpty()) {
+            String sgFileName = UUID.randomUUID() + "_sizeguide_" + sizeGuideFile.getOriginalFilename();
+            saveFile(sizeGuideFile, sgFileName);
+            existingProduct.setSizeGuideImage("/uploads/" + sgFileName);
+        } else if (product.getSizeGuideImage() != null && !product.getSizeGuideImage().isBlank()) {
+            existingProduct.setSizeGuideImage(product.getSizeGuideImage().trim());
         }
 
         // C. Xóa ảnh album được chọn xóa
@@ -294,7 +313,7 @@ public class ProductAdminController {
         if (product.getAttributes() != null) {
             existingProduct.getAttributes().clear();
             for (ProductAttribute attr : product.getAttributes()) {
-                if (attr.getColor() == null || attr.getColor().isBlank()) continue;
+                if (attr.getSize() == null || attr.getSize().isBlank()) continue;
                 attr.setProduct(existingProduct);
                 existingProduct.getAttributes().add(attr);
             }

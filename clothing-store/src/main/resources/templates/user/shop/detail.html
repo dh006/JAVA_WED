@@ -6,13 +6,14 @@
     <title>ATELIER | BST MỚI 2024</title>
 
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap"
       rel="stylesheet"
     />
 
@@ -63,16 +64,17 @@
             </div>
             <!-- Album ảnh phụ từ productImages -->
             <div th:each="img : ${product.productImages}"
+                 th:if="${img.imageUrl != null and !#strings.isEmpty(img.imageUrl)}"
                  class="aspect-square bg-[#f0f0f0] overflow-hidden cursor-pointer border-2 border-transparent hover:border-gray-400 transition-colors"
                  onclick="switchMainImage(this)"
-                 th:data-src="${img.imageUrl != null ? (img.imageUrl.startsWith('http') ? img.imageUrl : (img.imageUrl.startsWith('/') ? img.imageUrl : '/' + img.imageUrl)) : ''}">
+                 th:data-src="${img.imageUrl.startsWith('http') ? img.imageUrl : (img.imageUrl.startsWith('/') ? img.imageUrl : '/' + img.imageUrl)}">
               <img class="w-full h-full object-cover"
-                   th:src="${img.imageUrl != null ? (img.imageUrl.startsWith('http') ? img.imageUrl : (img.imageUrl.startsWith('/') ? img.imageUrl : '/' + img.imageUrl)) : ''}"
+                   th:src="${img.imageUrl.startsWith('http') ? img.imageUrl : (img.imageUrl.startsWith('/') ? img.imageUrl : '/' + img.imageUrl)}"
                    th:alt="${product.name}"
-                   onerror="this.style.display='none';" />
+                   onerror="this.parentElement.style.display='none';" />
             </div>
             <!-- Ảnh theo màu sẽ được JS inject vào đây khi chọn màu -->
-            <div id="color-gallery" class="contents"></div>
+            <div id="color-gallery"></div>
           </div>
         </div>
 
@@ -112,17 +114,14 @@
             </div>
 
             <!-- Biến thể: mỗi attr = 1 màu với các size riêng -->
-            <div class="space-y-5" th:if="${not #lists.isEmpty(uniqueColors)}">
+            <div class="space-y-5">
 
               <!-- Data ảnh theo màu — đọc bởi JS -->
-              <script th:inline="javascript">
-                const COLOR_IMAGES = /*[[${colorImages}]]*/ {};
-              </script>
 
-              <!-- Chọn màu -->
-              <div>
+              <!-- Chọn màu (chỉ hiện nếu có màu) -->
+              <div th:if="${not #lists.isEmpty(uniqueColors)}">
                 <p class="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-500 mb-3">
-                  Màu sắc: <span id="selected-color-label" class="text-black"></span>
+                  Màu sắc: <span id="selected-color-label" class="text-black font-bold"></span>
                 </p>
                 <div class="flex flex-wrap gap-2" id="color-buttons">
                   <th:block th:each="color : ${uniqueColors}">
@@ -137,12 +136,19 @@
               </div>
 
               <!-- Chọn size -->
-              <div id="size-section" class="hidden">
-                <p class="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-500 mb-3">
-                  Kích cỡ: <span id="selected-size-label" class="text-black"></span>
-                </p>
+              <div id="size-section" th:classappend="${#lists.isEmpty(uniqueColors)} ? '' : 'hidden'">
+                <div class="flex items-center justify-between mb-3">
+                  <p class="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-500">
+                    Kích cỡ: <span id="selected-size-label" class="text-black font-bold"></span>
+                  </p>
+                  <!-- Hướng dẫn chọn size -->
+                  <button type="button" onclick="openSizeGuide()"
+                          class="text-[10px] uppercase tracking-wider underline underline-offset-2 text-gray-400 hover:text-black transition-colors flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]">straighten</span>
+                    Hướng dẫn chọn size
+                  </button>
+                </div>
                 <div class="flex flex-wrap gap-2" id="size-buttons">
-                  <!-- Render tất cả attr dưới dạng data, JS sẽ lọc theo màu -->
                   <th:block th:each="attr : ${expandedAttrs}">
                     <button type="button"
                             th:text="${attr.size}"
@@ -154,7 +160,7 @@
                               (#strings.startsWith(attr.hoverImg, 'http') ? attr.hoverImg :
                                (#strings.startsWith(attr.hoverImg, '/') ? attr.hoverImg : '/' + attr.hoverImg)) : ''}"
                             onclick="selectSize(this)"
-                            class="size-btn hidden px-4 py-2.5 border border-gray-200 text-[11px] uppercase tracking-wider hover:border-black transition-colors cursor-pointer">
+                            th:class="${#lists.isEmpty(uniqueColors)} ? 'size-btn px-4 py-2.5 border border-gray-200 text-[11px] uppercase tracking-wider hover:border-black transition-colors cursor-pointer' : 'size-btn hidden px-4 py-2.5 border border-gray-200 text-[11px] uppercase tracking-wider hover:border-black transition-colors cursor-pointer'">
                     </button>
                   </th:block>
                 </div>
@@ -162,14 +168,31 @@
 
               <!-- Stock hint -->
               <p id="stock-hint" class="text-[11px] text-gray-400 hidden"></p>
+
+              <!-- Số lượng -->
+              <div id="qty-section" th:classappend="${not #lists.isEmpty(expandedAttrs)} ? 'hidden' : ''">
+                <p class="text-[10px] uppercase tracking-[0.2em] font-semibold text-gray-500 mb-3">Số lượng</p>
+                <div class="flex items-center border border-gray-200 w-fit">
+                  <button type="button" onclick="changeQty(-1)"
+                          class="w-10 h-10 flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors text-lg font-light">−</button>
+                  <input type="number" id="qty-input" value="1" min="1" max="99"
+                         class="w-12 h-10 text-center text-sm font-semibold border-0 border-x border-gray-200 focus:ring-0 focus:outline-none"/>
+                  <button type="button" onclick="changeQty(1)"
+                          class="w-10 h-10 flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors text-lg font-light">+</button>
+                </div>
+              </div>
             </div>
 
-            <!-- Primary CTA -->
-            <a th:href="@{'/cart/add/' + ${product.id}}"
+            <!-- Thông báo validation -->
+            <p id="cart-error" class="hidden text-[11px] text-red-500 font-semibold uppercase tracking-wider -mt-4"></p>
+
+            <!-- Primary CTA — dùng button + JS thay vì <a href> trực tiếp -->
+            <button type="button" onclick="handleAddToCart()"
                id="add-to-cart-btn"
+               th:data-product-id="${product.id}"
                class="block w-full py-5 bg-black text-white text-sm font-semibold uppercase tracking-[0.1em] text-center hover:bg-zinc-800 transition-all active:scale-[0.98]">
               Thêm vào giỏ hàng
-            </a>
+            </button>
 
             <!-- Mô tả sản phẩm -->
             <div class="space-y-6 pt-6 border-t border-gray-100">
@@ -293,11 +316,48 @@
         </div>
 
         <!-- Form gửi đánh giá -->
-        <!-- Nếu đã đăng nhập -->
-        <div th:if="${session.currentUser != null}" class="bg-[#fafafa] p-8 rounded-2xl max-w-2xl">
-          <h3 class="text-sm font-bold uppercase tracking-widest mb-6">Viết đánh giá của bạn</h3>
+        <!-- Chưa đăng nhập -->
+        <div th:unless="${session.currentUser != null}"
+             class="bg-[#fafafa] p-8 rounded-2xl max-w-2xl text-center">
+          <span class="material-symbols-outlined text-[40px] text-gray-300 block mb-3">rate_review</span>
+          <p class="text-sm font-semibold text-gray-700 mb-1">Bạn muốn đánh giá sản phẩm này?</p>
+          <p class="text-xs text-gray-400 mb-4">Vui lòng đăng nhập để chia sẻ trải nghiệm của bạn.</p>
+          <a th:href="@{'/login?redirect=/shop/detail/' + ${product.id} + '#reviews'}"
+             class="inline-block bg-black text-white px-8 py-3 text-[11px] font-bold uppercase tracking-widest hover:bg-zinc-800 transition-colors">
+            Đăng nhập để đánh giá
+          </a>
+        </div>
+
+        <!-- Đã đăng nhập nhưng chưa mua -->
+        <div th:if="${session.currentUser != null and !canReview}"
+             class="bg-[#fafafa] p-8 rounded-2xl max-w-2xl text-center">
+          <span class="material-symbols-outlined text-[40px] text-gray-300 block mb-3">shopping_bag</span>
+          <p class="text-sm font-semibold text-gray-700 mb-1">Bạn chưa mua sản phẩm này</p>
+          <p class="text-xs text-gray-400 mb-4">Chỉ khách hàng đã mua hàng thành công mới có thể đánh giá sản phẩm.</p>
+          <a href="/shop"
+             class="inline-block bg-black text-white px-8 py-3 text-[11px] font-bold uppercase tracking-widest hover:bg-zinc-800 transition-colors">
+            Khám phá sản phẩm
+          </a>
+        </div>
+
+        <!-- Đã đăng nhập + đã mua -->
+        <div th:if="${session.currentUser != null and canReview}" class="bg-[#fafafa] p-8 rounded-2xl max-w-2xl">
+          <!-- Thông báo -->
+          <div th:if="${param.reviewError == 'notPurchased'}"
+               class="mb-4 p-3 bg-red-50 border border-red-100 text-[11px] text-red-600 font-bold uppercase tracking-widest">
+            Bạn cần mua sản phẩm trước khi đánh giá!
+          </div>
+          <div th:if="${param.reviewSuccess}"
+               class="mb-4 p-3 bg-green-50 border border-green-100 text-[11px] text-green-700 font-bold uppercase tracking-widest">
+            Đánh giá của bạn đã được gửi thành công!
+          </div>
+          <h3 class="text-sm font-bold uppercase tracking-widest mb-2">
+            <span th:if="${!alreadyReviewed}">Viết đánh giá của bạn</span>
+            <span th:if="${alreadyReviewed}">Cập nhật đánh giá của bạn</span>
+          </h3>
+          <p th:if="${alreadyReviewed}" class="text-xs text-gray-400 mb-4">Bạn đã đánh giá sản phẩm này. Gửi lại để cập nhật.</p>
           <form th:action="@{'/reviews/add/' + ${product.id}}" method="post" class="space-y-4">
-            <!-- Rating -->
+            <!-- Rating stars -->
             <div>
               <label class="block text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-2">Đánh giá *</label>
               <div class="flex gap-2" id="star-rating">
@@ -325,33 +385,70 @@
           </form>
         </div>
 
-        <!-- Chưa đăng nhập -->
-        <div th:unless="${session.currentUser != null}"
-             class="bg-[#fafafa] p-8 rounded-2xl max-w-2xl text-center">
-          <span class="material-symbols-outlined text-[40px] text-gray-300 block mb-3">rate_review</span>
-          <p class="text-sm font-semibold text-gray-700 mb-1">Bạn muốn đánh giá sản phẩm này?</p>
-          <p class="text-xs text-gray-400 mb-4">Vui lòng đăng nhập để chia sẻ trải nghiệm của bạn.</p>
-          <a th:href="@{'/login?redirect=/shop/detail/' + ${product.id} + '#reviews'}"
-             class="inline-block bg-black text-white px-8 py-3 text-[11px] font-bold uppercase tracking-widest hover:bg-zinc-800 transition-colors">
-            Đăng nhập để đánh giá
-          </a>
-        </div>
-
       </section>
     </main>
 
     <!-- ✅ FOOTER -->
     <div th:replace="fragments/user/footer :: footer"></div>
 
+    <!-- ===== SIZE GUIDE MODAL ===== -->
+    <div id="size-guide-modal"
+         class="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm hidden"
+         onclick="if(event.target===this) closeSizeGuide()">
+      <div class="relative bg-white max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between p-5 border-b border-gray-100">
+          <h3 class="text-sm font-bold uppercase tracking-widest">Hướng dẫn chọn size</h3>
+          <button onclick="closeSizeGuide()" class="text-gray-400 hover:text-black transition-colors">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div id="size-guide-content" class="p-6">
+          <!-- Ảnh size guide từ album sản phẩm sẽ được inject vào đây -->
+          <p class="text-sm text-gray-400 italic text-center py-8" id="size-guide-empty">
+            Chưa có bảng hướng dẫn size. Vui lòng liên hệ shop để được tư vấn.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== IMAGE LIGHTBOX ===== -->
+    <div id="lightbox"
+         class="fixed inset-0 z-[300] flex items-center justify-center bg-black/90 hidden"
+         onclick="closeLightbox()">
+      <button onclick="closeLightbox()" class="absolute top-4 right-4 text-white hover:text-gray-300 transition-colors z-10">
+        <span class="material-symbols-outlined text-[32px]">close</span>
+      </button>
+      <button onclick="lightboxNav(-1); event.stopPropagation()"
+              class="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:text-gray-300 transition-colors z-10">
+        <span class="material-symbols-outlined text-[36px]">chevron_left</span>
+      </button>
+      <img id="lightbox-img" src="" class="max-w-[90vw] max-h-[90vh] object-contain select-none" onclick="event.stopPropagation()"/>
+      <button onclick="lightboxNav(1); event.stopPropagation()"
+              class="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-gray-300 transition-colors z-10">
+        <span class="material-symbols-outlined text-[36px]">chevron_right</span>
+      </button>
+      <p id="lightbox-counter" class="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/60 text-xs tracking-widest"></p>
+    </div>
+
+    <script th:inline="javascript">
+      const COLOR_IMAGES  = /*[[${colorImages}]]*/ {};
+      const HAS_VARIANTS  = /*[[${not #lists.isEmpty(expandedAttrs)}]]*/ false;
+      const SIZE_GUIDE_IMG = /*[[${product.sizeGuideImage}]]*/ null;
+    </script>
     <script>
-      // ===== Chuyển ảnh chính khi click thumbnail =====
+      // =========================================================
+      // GALLERY
+      // =========================================================
+      let lightboxImages = [];
+      let lightboxIndex  = 0;
+
       function switchMainImage(thumb) {
         const src = thumb.getAttribute('data-src');
         if (!src) return;
         const mainImg = document.getElementById('main-product-image');
         mainImg.style.display = 'block';
         mainImg.src = src;
-        document.querySelectorAll('[onclick="switchMainImage(this)"]').forEach(el => {
+        document.querySelectorAll('[data-src]').forEach(el => {
           el.classList.remove('border-black');
           el.classList.add('border-transparent');
         });
@@ -359,7 +456,249 @@
         thumb.classList.remove('border-transparent');
       }
 
-      // ===== Star rating =====
+      // Click ảnh chính → mở lightbox
+      document.getElementById('main-product-image').addEventListener('click', function() {
+        const allThumbs = [...document.querySelectorAll('#gallery-wrapper [data-src]')];
+        lightboxImages = allThumbs.map(t => t.getAttribute('data-src')).filter(Boolean);
+        lightboxIndex  = lightboxImages.indexOf(this.src);
+        if (lightboxIndex < 0) lightboxIndex = 0;
+        openLightbox(lightboxIndex);
+      });
+      document.getElementById('main-product-image').style.cursor = 'zoom-in';
+
+      function openLightbox(idx) {
+        document.getElementById('lightbox').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        renderLightbox(idx);
+      }
+      function closeLightbox() {
+        document.getElementById('lightbox').classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+      function renderLightbox(idx) {
+        lightboxIndex = (idx + lightboxImages.length) % lightboxImages.length;
+        document.getElementById('lightbox-img').src = lightboxImages[lightboxIndex];
+        document.getElementById('lightbox-counter').textContent =
+          (lightboxIndex + 1) + ' / ' + lightboxImages.length;
+      }
+      function lightboxNav(dir) { renderLightbox(lightboxIndex + dir); }
+      document.addEventListener('keydown', e => {
+        if (!document.getElementById('lightbox').classList.contains('hidden')) {
+          if (e.key === 'ArrowLeft')  lightboxNav(-1);
+          if (e.key === 'ArrowRight') lightboxNav(1);
+          if (e.key === 'Escape')     closeLightbox();
+        }
+      });
+
+      // =========================================================
+      // SIZE GUIDE MODAL
+      // =========================================================
+      function openSizeGuide() {
+        const modal    = document.getElementById('size-guide-modal');
+        const content  = document.getElementById('size-guide-content');
+        const emptyMsg = document.getElementById('size-guide-empty');
+
+        // Xóa nội dung cũ
+        content.querySelectorAll('.size-guide-img-wrap').forEach(el => el.remove());
+
+        // Ưu tiên 1: ảnh sizeGuideImage admin đã upload/nhập URL
+        if (SIZE_GUIDE_IMG && SIZE_GUIDE_IMG.trim() !== '') {
+          emptyMsg.classList.add('hidden');
+          const wrap = document.createElement('div');
+          wrap.className = 'size-guide-img-wrap cursor-zoom-in';
+          wrap.innerHTML = `<img src="${SIZE_GUIDE_IMG}" class="w-full rounded-lg" onerror="this.parentElement.remove()"/>`;
+          wrap.onclick = () => {
+            lightboxImages = [SIZE_GUIDE_IMG];
+            openLightbox(0);
+          };
+          content.appendChild(wrap);
+        } else {
+          // Fallback: dùng ảnh album nếu không có size guide riêng
+          const allAlbumImgs = [...document.querySelectorAll('#gallery-wrapper [data-src]')]
+            .map(el => el.getAttribute('data-src'))
+            .filter(src => src && src.trim() !== '');
+
+          if (allAlbumImgs.length >= 1) {
+            emptyMsg.classList.add('hidden');
+            allAlbumImgs.forEach((src, i) => {
+              const wrap = document.createElement('div');
+              wrap.className = 'size-guide-img-wrap mb-3 cursor-zoom-in';
+              wrap.innerHTML = `<img src="${src}" class="w-full rounded-lg" onerror="this.parentElement.remove()"/>`;
+              wrap.onclick = () => { lightboxImages = allAlbumImgs; openLightbox(i); };
+              content.appendChild(wrap);
+            });
+          } else {
+            emptyMsg.classList.remove('hidden');
+          }
+        }
+
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeSizeGuide() {
+        document.getElementById('size-guide-modal').classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      // =========================================================
+      // MÀU + SIZE
+      // =========================================================
+
+      function selectColor(btn) {
+        const color = btn.getAttribute('data-color');
+        document.querySelectorAll('.color-btn').forEach(b => {
+          b.classList.remove('bg-black', 'text-white', 'border-black');
+          b.classList.add('border-gray-200');
+        });
+        btn.classList.add('bg-black', 'text-white', 'border-black');
+        btn.classList.remove('border-gray-200');
+        document.getElementById('selected-color-label').textContent = color;
+
+        // Cập nhật gallery theo màu
+        const images = (COLOR_IMAGES[color]) ? COLOR_IMAGES[color] : [];
+        if (images.length > 0) {
+          const mainImg = document.getElementById('main-product-image');
+          mainImg.style.display = 'block';
+          mainImg.src = images[0];
+          document.querySelectorAll('.color-injected').forEach(el => el.remove());
+          const wrapper = document.getElementById('gallery-wrapper');
+          images.forEach((url, i) => {
+            const div = document.createElement('div');
+            div.className = 'color-injected aspect-square bg-[#f0f0f0] overflow-hidden cursor-pointer border-2 '
+                          + (i === 0 ? 'border-black' : 'border-transparent') + ' transition-colors';
+            div.setAttribute('data-src', url);
+            div.onclick = function() { switchMainImage(this); };
+            div.innerHTML = `<img src="${url}" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'" />`;
+            wrapper.appendChild(div);
+          });
+        }
+
+        // Hiện size section
+        document.getElementById('size-section').classList.remove('hidden');
+        document.getElementById('selected-size-label').textContent = '';
+        document.getElementById('stock-hint').classList.add('hidden');
+        document.getElementById('qty-section').classList.add('hidden');
+        document.querySelectorAll('.size-btn').forEach(b => {
+          b.classList.add('hidden');
+          b.classList.remove('bg-black', 'text-white', 'border-black');
+          b.classList.add('border-gray-200');
+        });
+        document.querySelectorAll(`.size-btn[data-color="${color}"]`).forEach(b => {
+          b.classList.remove('hidden');
+          const stock = parseInt(b.getAttribute('data-stock') || '0');
+          b.disabled = stock <= 0;
+          b.classList.toggle('opacity-40', stock <= 0);
+          b.classList.toggle('cursor-not-allowed', stock <= 0);
+        });
+
+        clearCartError();
+      }
+
+      function selectSize(btn) {
+        if (btn.disabled) return;
+        document.querySelectorAll('.size-btn:not(.hidden)').forEach(b => {
+          b.classList.remove('bg-black', 'text-white', 'border-black');
+          b.classList.add('border-gray-200');
+        });
+        btn.classList.add('bg-black', 'text-white', 'border-black');
+        btn.classList.remove('border-gray-200');
+
+        const size  = btn.getAttribute('data-size');
+        const stock = parseInt(btn.getAttribute('data-stock') || '0');
+        document.getElementById('selected-size-label').textContent = size;
+
+        const hint = document.getElementById('stock-hint');
+        hint.classList.remove('hidden');
+        hint.textContent = stock > 0 ? `Còn ${stock} sản phẩm` : 'Hết hàng';
+        hint.className = `text-[11px] ${stock > 0 ? 'text-green-600' : 'text-red-400'}`;
+
+        // Hiện chọn số lượng + giới hạn theo stock
+        const qtySection = document.getElementById('qty-section');
+        qtySection.classList.remove('hidden');
+        const qtyInput = document.getElementById('qty-input');
+        qtyInput.max = stock;
+        if (parseInt(qtyInput.value) > stock) qtyInput.value = stock;
+
+        clearCartError();
+      }
+
+      // =========================================================
+      // SỐ LƯỢNG
+      // =========================================================
+      function changeQty(delta) {
+        const input = document.getElementById('qty-input');
+        const max   = parseInt(input.max) || 99;
+        let val = parseInt(input.value || '1') + delta;
+        val = Math.max(1, Math.min(val, max));
+        input.value = val;
+      }
+
+      // =========================================================
+      // THÊM VÀO GIỎ — validation trước khi redirect
+      // =========================================================
+      function handleAddToCart() {
+        const productId  = document.getElementById('add-to-cart-btn').getAttribute('data-product-id');
+        const hasColors  = document.querySelectorAll('.color-btn').length > 0;
+        const hasSizes   = HAS_VARIANTS;
+
+        // Kiểm tra màu
+        let selectedColor = '';
+        if (hasColors) {
+          selectedColor = document.getElementById('selected-color-label').textContent.trim();
+          if (!selectedColor) {
+            showCartError('Vui lòng chọn màu sắc trước khi thêm vào giỏ');
+            document.getElementById('color-buttons').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+        }
+
+        // Kiểm tra size
+        let selectedSize = '';
+        if (hasSizes) {
+          selectedSize = document.getElementById('selected-size-label').textContent.trim();
+          if (!selectedSize) {
+            showCartError('Vui lòng chọn kích cỡ trước khi thêm vào giỏ');
+            document.getElementById('size-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+        }
+
+        clearCartError();
+
+        const qty = parseInt(document.getElementById('qty-input')?.value || '1');
+
+        // Dùng POST form để gửi color + size (tránh vấn đề ký tự đặc biệt trong URL)
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/cart/add/' + productId;
+
+        const addField = (name, value) => {
+          const input = document.createElement('input');
+          input.type = 'hidden'; input.name = name; input.value = value;
+          form.appendChild(input);
+        };
+
+        addField('qty', qty);
+        if (selectedColor) addField('color', selectedColor);
+        if (selectedSize)  addField('size',  selectedSize);
+
+        document.body.appendChild(form);
+        form.submit();
+      }
+
+      function showCartError(msg) {
+        const el = document.getElementById('cart-error');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+      function clearCartError() {
+        document.getElementById('cart-error')?.classList.add('hidden');
+      }
+
+      // =========================================================
+      // STAR RATING + RATING SUMMARY
+      // =========================================================
       function setRating(btn) {
         const val = parseInt(btn.getAttribute('data-value'));
         document.getElementById('rating-value').value = val;
@@ -368,11 +707,24 @@
           b.classList.toggle('text-gray-300', i >= val);
         });
       }
-      // Init stars to 5 + tính rating summary
+
       document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.star-btn').forEach(b => b.classList.add('text-yellow-400'));
 
-        // ===== Rating summary (avg + bar chart) =====
+        // Nếu sản phẩm không có màu nhưng có size → hiện size section ngay
+        const colorBtns = document.querySelectorAll('.color-btn');
+        if (colorBtns.length === 0 && HAS_VARIANTS) {
+          document.getElementById('size-section')?.classList.remove('hidden');
+          // Show tất cả size (không lọc theo màu)
+          document.querySelectorAll('.size-btn').forEach(b => {
+            b.classList.remove('hidden');
+            const stock = parseInt(b.getAttribute('data-stock') || '0');
+            b.disabled = stock <= 0;
+            b.classList.toggle('opacity-40', stock <= 0);
+          });
+        }
+
+        // Rating summary
         const reviewRows = document.querySelectorAll('#reviews .space-y-6 > div');
         if (reviewRows.length > 0) {
           const ratings = [];
@@ -414,87 +766,6 @@
           }
         }
       });
-
-      // ===== Chọn màu =====
-      function selectColor(btn) {
-        const color = btn.getAttribute('data-color');
-        document.querySelectorAll('.color-btn').forEach(b => {
-          b.classList.remove('bg-black', 'text-white', 'border-black');
-          b.classList.add('border-gray-200');
-        });
-        btn.classList.add('bg-black', 'text-white', 'border-black');
-        btn.classList.remove('border-gray-200');
-        document.getElementById('selected-color-label').textContent = color;
-
-        // Cập nhật gallery ảnh theo màu
-        const images = (typeof COLOR_IMAGES !== 'undefined' && COLOR_IMAGES[color]) ? COLOR_IMAGES[color] : [];
-        if (images.length > 0) {
-          // Đổi ảnh chính
-          const mainImg = document.getElementById('main-product-image');
-          mainImg.style.display = 'block';
-          mainImg.src = images[0];
-
-          // Cập nhật thumbnail gallery
-          const gallery = document.getElementById('color-gallery');
-          if (gallery) {
-            gallery.innerHTML = '';
-            images.forEach((url, i) => {
-              const div = document.createElement('div');
-              div.className = 'aspect-square bg-[#f0f0f0] overflow-hidden cursor-pointer border-2 ' + (i === 0 ? 'border-black' : 'border-transparent hover:border-gray-400') + ' transition-colors';
-              div.setAttribute('data-src', url);
-              div.onclick = function() { switchMainImage(this); };
-              div.innerHTML = `<img src="${url}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`;
-              gallery.appendChild(div);
-            });
-            gallery.closest('div[id="gallery-wrapper"]') && gallery.closest('div[id="gallery-wrapper"]').classList.remove('hidden');
-            document.getElementById('gallery-wrapper').classList.remove('hidden');
-          }
-        }
-
-        // Hiện size section
-        const sizeSection = document.getElementById('size-section');
-        sizeSection.classList.remove('hidden');
-        document.getElementById('selected-size-label').textContent = '';
-        document.getElementById('stock-hint').classList.add('hidden');
-        document.querySelectorAll('.size-btn').forEach(b => {
-          b.classList.add('hidden');
-          b.classList.remove('bg-black', 'text-white', 'border-black');
-          b.classList.add('border-gray-200');
-        });
-        document.querySelectorAll(`.size-btn[data-color="${color}"]`).forEach(b => {
-          b.classList.remove('hidden');
-          const stock = parseInt(b.getAttribute('data-stock') || '0');
-          if (stock <= 0) {
-            b.classList.add('opacity-40', 'cursor-not-allowed');
-            b.disabled = true;
-          } else {
-            b.classList.remove('opacity-40', 'cursor-not-allowed');
-            b.disabled = false;
-          }
-        });
-      }
-
-      // ===== Chọn size =====
-      function selectSize(btn) {
-        if (btn.disabled) return;
-        document.querySelectorAll('.size-btn:not(.hidden)').forEach(b => {
-          b.classList.remove('bg-black', 'text-white', 'border-black');
-          b.classList.add('border-gray-200');
-        });
-        btn.classList.add('bg-black', 'text-white', 'border-black');
-        btn.classList.remove('border-gray-200');
-        const size = btn.getAttribute('data-size');
-        const stock = btn.getAttribute('data-stock');
-        const attrId = btn.getAttribute('data-attr-id');
-        document.getElementById('selected-size-label').textContent = size;
-        const hint = document.getElementById('stock-hint');
-        hint.classList.remove('hidden');
-        hint.textContent = parseInt(stock) > 0 ? `Còn ${stock} sản phẩm` : 'Hết hàng';
-        hint.className = `text-[11px] ${parseInt(stock) > 0 ? 'text-green-600' : 'text-red-400'}`;
-        const cartBtn = document.getElementById('add-to-cart-btn');
-        const baseHref = cartBtn.getAttribute('href').split('?')[0];
-        cartBtn.setAttribute('href', baseHref + '?attrId=' + attrId);
-      }
     </script>
   </body>
 </html>

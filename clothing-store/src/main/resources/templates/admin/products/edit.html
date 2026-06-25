@@ -105,8 +105,8 @@
 
           <!-- Header labels -->
           <div class="hidden md:grid grid-cols-12 gap-2 px-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            <div class="col-span-2">Màu sắc</div>
-            <div class="col-span-1">Size</div>
+            <div class="col-span-2">Màu sắc <span class="normal-case font-normal">(tùy chọn)</span></div>
+            <div class="col-span-1">Size *</div>
             <div class="col-span-1">Tồn kho</div>
             <div class="col-span-2">Giá phụ thu</div>
             <div class="col-span-5 flex items-center gap-1">
@@ -119,58 +119,58 @@
           <div id="attributes-container" class="space-y-3">
             <!-- Existing attributes pre-populated -->
             <div th:each="attr, stat : ${product.attributes}"
-                 class="grid grid-cols-12 gap-2 p-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 rounded-lg attribute-row items-start">
-              <!-- Màu -->
-              <div class="col-span-12 md:col-span-2">
-                <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1 md:hidden">Màu sắc</label>
-                <input type="text" th:value="${attr.color}" name="mockColor" placeholder="Màu sắc"
-                       class="w-full text-xs form-input-premium" required />
+                 class="p-3 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl attribute-row">
+              <!-- Hàng 1: Màu + Size + Tồn kho + Giá + Xóa -->
+              <div class="grid grid-cols-12 gap-2 items-end">
+                <div class="col-span-12 md:col-span-3">
+                  <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Màu sắc <span class="normal-case font-normal">(tùy chọn)</span></label>
+                  <input type="text" th:value="${attr.color}" name="mockColor" placeholder="Để trống nếu không phân màu"
+                         class="w-full text-xs form-input-premium" />
+                </div>
+                <div class="col-span-6 md:col-span-2">
+                  <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Size *</label>
+                  <input type="text" th:value="${attr.size}" name="mockSize" placeholder="S / M / L / XL"
+                         class="w-full text-xs form-input-premium" />
+                </div>
+                <div class="col-span-6 md:col-span-2">
+                  <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Tồn kho</label>
+                  <input type="number" th:value="${attr.stockQuantity}" name="mockStock" placeholder="0" min="0"
+                         class="w-full text-xs form-input-premium" />
+                </div>
+                <div class="col-span-10 md:col-span-4">
+                  <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Giá phụ thu (₫) <span class="normal-case font-normal">(để trống nếu không)</span></label>
+                  <input type="number" step="1000" th:value="${attr.priceOverride}" name="mockPrice" placeholder="VD: 20000"
+                         class="w-full text-xs form-input-premium" />
+                </div>
+                <div class="col-span-2 md:col-span-1 flex items-end justify-end pb-0.5">
+                  <button type="button" onclick="removeAttributeRow(this)"
+                          class="inline-flex items-center justify-center w-8 h-8 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                  </button>
+                </div>
               </div>
-              <!-- Size -->
-              <div class="col-span-6 md:col-span-1">
-                <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1 md:hidden">Size</label>
-                <input type="text" th:value="${attr.size}" name="mockSize" placeholder="Size"
-                       class="w-full text-xs form-input-premium" required />
-              </div>
-              <!-- Tồn kho -->
-              <div class="col-span-6 md:col-span-1">
-                <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1 md:hidden">Tồn kho</label>
-                <input type="number" th:value="${attr.stockQuantity}" name="mockStock" placeholder="0" min="0"
-                       class="w-full text-xs form-input-premium" />
-              </div>
-              <!-- Giá phụ thu -->
-              <div class="col-span-6 md:col-span-2">
-                <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1 md:hidden">Giá phụ thu</label>
-                <input type="number" step="1000" th:value="${attr.priceOverride}" name="mockPrice" placeholder="Để trống"
-                       class="w-full text-xs form-input-premium" />
-              </div>
-              <!-- Ảnh hover URL -->
-              <div class="col-span-12 md:col-span-5">
-                <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1 flex items-center gap-1 md:hidden">
-                  <span class="material-symbols-outlined text-[11px] text-indigo-400">photo_library</span>URL ảnh hover
+              <!-- Hàng 2: Ảnh hover -->
+              <div class="mt-2 p-3 bg-slate-50 dark:bg-slate-900/40 rounded-lg border border-slate-100 dark:border-slate-800">
+                <label class="flex items-center gap-1.5 text-[10px] font-semibold text-indigo-500 uppercase tracking-wider mb-2">
+                  <span class="material-symbols-outlined text-[14px]">photo_library</span>
+                  Ảnh hiển thị khi khách chọn màu này
+                  <span class="normal-case font-normal text-slate-400 ml-1">— mỗi dòng 1 URL, dùng cho gallery sản phẩm</span>
                 </label>
                 <textarea name="mockImageVariant" rows="2"
                           th:text="${attr.imageVariant}"
                           placeholder="https://cdn.example.com/anh-mau-1.jpg&#10;https://cdn.example.com/anh-mau-2.jpg"
                           class="w-full text-xs form-input-premium font-mono resize-none leading-relaxed img-url-input"></textarea>
-                <!-- Live preview -->
-                <div class="flex gap-1 mt-1.5 flex-wrap img-previews">
+                <!-- Live preview ảnh -->
+                <div class="flex gap-1.5 mt-2 flex-wrap img-previews">
                   <th:block th:if="${attr.imageVariant != null and !attr.imageVariant.isBlank()}">
                     <th:block th:each="imgUrl : ${#strings.arraySplit(attr.imageVariant, '|')}">
                       <img th:src="${imgUrl.trim()}" th:if="${!imgUrl.trim().isEmpty()}"
-                           class="w-10 h-10 object-cover rounded border border-slate-200 dark:border-slate-700"
+                           class="w-12 h-12 object-cover rounded border border-slate-200 dark:border-slate-700"
                            onerror="this.remove()"/>
                     </th:block>
                   </th:block>
                 </div>
-              </div>
-              <!-- Xóa -->
-              <div class="col-span-6 md:col-span-1 flex items-center justify-end md:justify-center pt-5">
-                <button type="button"
-                        class="inline-flex items-center justify-center w-7 h-7 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors"
-                        onclick="removeAttributeRow(this)" title="Xóa biến thể">
-                  <span class="material-symbols-outlined text-[16px]">delete</span>
-                </button>
+                <p class="text-[10px] text-slate-400 mt-1.5">💡 Ảnh này sẽ tự động thay thế gallery khi khách chọn màu sắc tương ứng trên trang sản phẩm.</p>
               </div>
             </div>
           </div>
@@ -211,7 +211,7 @@
               <span class="material-symbols-outlined text-slate-300 text-[36px] mb-1">cloud_upload</span>
               <p class="text-xs font-bold text-gray-700 dark:text-slate-300">Kéo thả hoặc click để chọn ảnh</p>
             </div>
-            <input type="file" name="productImages" id="albumFiles" accept="image/*" multiple class="hidden"/>
+            <input type="file" name="albumFiles" id="albumFiles" accept="image/*" multiple class="hidden"/>
             <div id="preview-container" class="preview-container mt-2"></div>
           </div>
 
@@ -220,8 +220,97 @@
             <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Hoặc nhập URL ảnh album (mỗi dòng 1 URL)</label>
             <textarea id="albumUrlsInput" rows="2" class="w-full form-input-premium text-xs font-mono"
                       placeholder="https://example.com/photo1.jpg&#10;https://example.com/photo2.jpg"></textarea>
+            <div id="album-url-preview" class="flex flex-wrap gap-2 mt-2"></div>
+            <p class="text-[10px] text-slate-400 mt-1">💡 Ảnh đầu tiên trong album sẽ dùng làm ảnh hover trên trang danh sách sản phẩm.</p>
           </div>
           <div id="albumUrlHiddens"></div>
+        </div>
+
+        <!-- Ảnh hover theo màu -->
+        <div class="card-premium p-6 space-y-3 border-l-4 border-indigo-400">
+          <div class="border-b border-slate-100 dark:border-slate-800 pb-2">
+            <h3 class="font-bold text-sm text-gray-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-indigo-500">palette</span>
+              Ảnh hover theo màu sắc
+            </h3>
+            <p class="text-[10px] text-gray-400 mt-0.5">
+              Khi khách chọn màu trên trang sản phẩm → gallery tự đổi sang ảnh màu đó.
+            </p>
+          </div>
+          <div class="flex items-start gap-3 bg-indigo-50 dark:bg-indigo-950/40 rounded-xl p-4">
+            <span class="material-symbols-outlined text-indigo-400 text-[22px] flex-shrink-0 mt-0.5">info</span>
+            <div class="text-xs text-indigo-700 dark:text-indigo-300 space-y-1.5">
+              <p><strong>Cách nhập ảnh hover:</strong></p>
+              <ol class="list-decimal list-inside space-y-1 text-[11px]">
+                <li>Lên phần <strong>Biến thể phân loại</strong> ở trên</li>
+                <li>Mỗi biến thể có ô <strong>"Ảnh hiển thị khi khách chọn màu này"</strong></li>
+                <li>Nhập URL ảnh vào ô đó — mỗi dòng 1 URL</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hướng dẫn chọn size -->
+        <div class="card-premium p-6 space-y-4 border-l-4 border-emerald-400">
+          <div class="border-b border-slate-100 dark:border-slate-800 pb-2">
+            <h3 class="font-bold text-sm text-gray-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-emerald-500">straighten</span>
+              Hướng dẫn chọn size
+            </h3>
+            <p class="text-[10px] text-gray-400 mt-0.5">Ảnh bảng size hiển thị trong popup "Hướng dẫn chọn size" trên trang sản phẩm.</p>
+          </div>
+
+          <!-- Ảnh hiện tại nếu đã có -->
+          <div th:if="${product.sizeGuideImage != null and !product.sizeGuideImage.isEmpty()}"
+               class="bg-slate-50 dark:bg-slate-900/50 rounded-xl p-3">
+            <p class="text-[10px] font-semibold text-slate-400 uppercase mb-2">Ảnh size guide hiện tại</p>
+            <img th:src="${product.sizeGuideImage}" class="max-h-48 rounded-lg border border-slate-200" alt="Size guide"/>
+            <p class="text-[10px] text-slate-400 mt-1.5">Để thay ảnh mới, upload file hoặc nhập URL bên dưới.</p>
+          </div>
+
+          <!-- Upload file -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Upload ảnh bảng size mới</label>
+            <div id="size-guide-upload-area"
+                 class="flex items-center gap-3 p-4 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer hover:border-emerald-400 transition-colors"
+                 onclick="document.getElementById('sizeGuideFile').click()">
+              <span class="material-symbols-outlined text-slate-300 text-[32px]">photo_size_select_large</span>
+              <div>
+                <p class="text-xs font-bold text-gray-700 dark:text-slate-300">Click để chọn ảnh</p>
+                <p class="text-[10px] text-gray-400">JPG, PNG — 1 ảnh</p>
+              </div>
+            </div>
+            <input type="file" id="sizeGuideFile" name="sizeGuideFile" accept="image/*" class="hidden"
+                   onchange="previewSizeGuide(this)"/>
+            <div id="size-guide-file-preview" class="mt-2 hidden">
+              <img id="size-guide-img-preview" src="" class="max-h-40 rounded-lg border border-slate-200" alt="Preview"/>
+              <button type="button" onclick="clearSizeGuide()"
+                      class="mt-1 text-[10px] text-red-400 hover:text-red-600 flex items-center gap-1">
+                <span class="material-symbols-outlined text-[13px]">delete</span>Xóa ảnh đã chọn
+              </button>
+            </div>
+          </div>
+
+          <!-- URL nhập tay -->
+          <div class="bg-slate-50 dark:bg-slate-900/50 rounded-xl p-4 space-y-2">
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <span class="material-symbols-outlined text-[15px] text-slate-400">link</span>
+              Hoặc nhập URL ảnh bảng size
+            </label>
+            <input type="text" th:field="*{sizeGuideImage}" id="size-guide-url"
+                   class="w-full form-input-premium text-xs font-mono"
+                   placeholder="https://example.com/bang-chon-size.jpg"/>
+            <div id="size-guide-url-preview" class="mt-2 hidden">
+              <img id="size-guide-url-img" src="" class="max-h-40 rounded-lg border border-slate-200" alt="Size guide"/>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl p-4">
+            <span class="material-symbols-outlined text-emerald-400 text-[20px] flex-shrink-0 mt-0.5">tips_and_updates</span>
+            <p class="text-[11px] text-emerald-700 dark:text-emerald-300">
+              Ảnh này sẽ hiện trong popup khi khách bấm <strong>"Hướng dẫn chọn size"</strong> trên trang sản phẩm.
+            </p>
+          </div>
         </div>
 
         <!-- SEO Metadata Card -->
@@ -231,7 +320,8 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">SEO Meta Title</label>
-              <input type="text" th:field="*{metaTitle}" id="seo-title" class="w-full form-input-premium text-xs" placeholder="Mặc định sử dụng tên sản phẩm"/>
+              <input type="text" id="seo-title" name="metaTitle" th:value="*{metaTitle}"
+                     class="w-full form-input-premium text-xs" placeholder="Mặc định sử dụng tên sản phẩm"/>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Open Graph Image (URL)</label>
@@ -241,7 +331,9 @@
 
           <div>
             <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">SEO Meta Description</label>
-            <textarea th:field="*{metaDescription}" id="seo-desc" rows="3" class="w-full form-input-premium text-xs" placeholder="Mô tả tóm tắt hiển thị trên Google..."></textarea>
+            <textarea id="seo-desc" name="metaDescription" th:text="*{metaDescription}"
+                      rows="3" class="w-full form-input-premium text-xs"
+                      placeholder="Mô tả tóm tắt hiển thị trên Google..."></textarea>
           </div>
 
           <!-- Google Search Snippet Preview -->
@@ -278,6 +370,26 @@
             <input type="text" name="thumbnailUrl" id="thumbnail-url"
                    th:value="${product.thumbnail}"
                    class="w-full form-input-premium text-xs" placeholder="https://..."/>
+          </div>
+
+          <!-- Ảnh hover -->
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[15px] text-indigo-400">mouse</span>
+              Ảnh hover (khi di chuột)
+            </label>
+            <!-- Preview ảnh hiện tại -->
+            <div th:if="${product.hoverImage != null and !product.hoverImage.isEmpty()}" class="mb-2">
+              <img th:src="${product.hoverImage}" class="w-full aspect-square object-cover rounded-lg border border-slate-200" alt="Hover preview"/>
+              <p class="text-[10px] text-slate-400 mt-1">Ảnh hover hiện tại. Nhập URL mới bên dưới để thay.</p>
+            </div>
+            <div id="hover-img-preview" class="mb-2 hidden">
+              <img id="hover-img-preview-img" src="" class="w-full aspect-square object-cover rounded-lg border border-slate-200" alt="Hover preview"/>
+            </div>
+            <input type="text" th:field="*{hoverImage}" id="hover-image-url"
+                   class="w-full form-input-premium text-xs"
+                   placeholder="URL ảnh hiển thị khi hover trên trang shop"/>
+            <p class="text-[10px] text-slate-400 mt-1.5">💡 Ảnh này xuất hiện khi khách di chuột vào sản phẩm trên trang danh sách. Thường là ảnh góc nhìn khác hoặc model mặc sản phẩm.</p>
           </div>
         </div>
 
@@ -409,9 +521,9 @@
       albumUrlHiddens.innerHTML = '';
       if (albumUrlsInput && albumUrlsInput.value.trim()) {
         const urls = albumUrlsInput.value.split('\n').map(u => u.trim()).filter(u => u.startsWith('http') || u.startsWith('/'));
-        urls.forEach((url, i) => {
+        urls.forEach((url) => {
           const inp = document.createElement('input');
-          inp.type = 'hidden'; inp.name = `albumUrls[${i}]`; inp.value = url;
+          inp.type = 'hidden'; inp.name = 'albumUrls'; inp.value = url;
           albumUrlHiddens.appendChild(inp);
         });
       }
@@ -426,13 +538,13 @@
         const size  = inputs[1]?.value.trim();
         const stock = inputs[2]?.value.trim();
         const price = inputs[3]?.value.trim();
-        const imgTextarea = row.querySelector('textarea[name*="imageVariant"], textarea[name="mockImageVariant"]');
+        const imgTextarea = row.querySelector('textarea.img-url-input, textarea[name="mockImageVariant"]');
         const imageVariant = imgTextarea
           ? imgTextarea.value.trim().split('\n').map(u => u.trim()).filter(u => u).join('|')
           : '';
 
-        if (!color || !size) return;
-        createHidden(hiddens, `attributes[${index}].color`, color);
+        if (!size) return; // size bắt buộc, màu có thể để trống
+        if (color) createHidden(hiddens, `attributes[${index}].color`, color);
         createHidden(hiddens, `attributes[${index}].size`, size);
         createHidden(hiddens, `attributes[${index}].stockQuantity`, stock || '0');
         if (price) createHidden(hiddens, `attributes[${index}].priceOverride`, price);
@@ -447,6 +559,140 @@
     inp.name = name;
     inp.value = value;
     container.appendChild(inp);
+  }
+
+  // ── Thêm dòng biến thể mới (edit page) ──
+  function addAttributeRow() {
+    const container = document.getElementById('attributes-container');
+    if (!container) return;
+    const row = document.createElement('div');
+    row.className = 'p-3 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl attribute-row space-y-0';
+    row.innerHTML = `
+      <div class="grid grid-cols-12 gap-2 items-end">
+        <div class="col-span-12 md:col-span-3">
+          <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Màu sắc <span class="normal-case font-normal">(tùy chọn)</span></label>
+          <input type="text" placeholder="Để trống nếu không phân màu" class="w-full text-xs form-input-premium" />
+        </div>
+        <div class="col-span-6 md:col-span-2">
+          <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Size *</label>
+          <input type="text" placeholder="S / M / L / XL" class="w-full text-xs form-input-premium" />
+        </div>
+        <div class="col-span-6 md:col-span-2">
+          <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Tồn kho</label>
+          <input type="number" placeholder="0" min="0" class="w-full text-xs form-input-premium" />
+        </div>
+        <div class="col-span-10 md:col-span-4">
+          <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Giá phụ thu (₫)</label>
+          <input type="number" step="1000" placeholder="Để trống nếu không" min="0" class="w-full text-xs form-input-premium" />
+        </div>
+        <div class="col-span-2 md:col-span-1 flex items-end justify-end pb-0.5">
+          <button type="button" onclick="removeAttributeRow(this)"
+                  class="inline-flex items-center justify-center w-8 h-8 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+            <span class="material-symbols-outlined text-[18px]">delete</span>
+          </button>
+        </div>
+      </div>
+      <div class="mt-2 p-3 bg-slate-50 dark:bg-slate-900/40 rounded-lg border border-slate-100 dark:border-slate-800">
+        <label class="flex items-center gap-1.5 text-[10px] font-semibold text-indigo-500 uppercase tracking-wider mb-2">
+          <span class="material-symbols-outlined text-[14px]">photo_library</span>
+          Ảnh hiển thị khi khách chọn màu này
+          <span class="normal-case font-normal text-slate-400 ml-1">— mỗi dòng 1 URL</span>
+        </label>
+        <textarea rows="2"
+                  placeholder="https://cdn.example.com/anh-mau-1.jpg&#10;https://cdn.example.com/anh-mau-2.jpg"
+                  class="w-full text-xs form-input-premium font-mono resize-none leading-relaxed img-url-input"></textarea>
+        <div class="flex gap-1.5 mt-2 flex-wrap img-previews"></div>
+        <p class="text-[10px] text-slate-400 mt-1.5">💡 Ảnh này thay thế gallery khi khách chọn màu trên trang sản phẩm.</p>
+      </div>
+    `;
+    container.appendChild(row);
+    // Gắn live preview
+    const ta = row.querySelector('.img-url-input');
+    const prevBox = row.querySelector('.img-previews');
+    if (ta && prevBox) ta.addEventListener('input', () => renderImgPreviews(ta.value, prevBox));
+  }
+
+  function removeAttributeRow(btn) {
+    btn.closest('.attribute-row')?.remove();
+  }
+
+  function renderImgPreviews(value, container) {
+    container.innerHTML = '';
+    value.split('\n').map(u => u.trim()).filter(u => u.startsWith('http') || u.startsWith('/'))
+      .slice(0, 5).forEach(url => {
+        const img = document.createElement('img');
+        img.src = url;
+        img.className = 'w-12 h-12 object-cover rounded border border-slate-200';
+        img.onerror = () => img.remove();
+        container.appendChild(img);
+      });
+  }
+
+  // ── Album URL live preview ──
+  document.addEventListener('DOMContentLoaded', function() {
+    const albumUrlsInput = document.getElementById('albumUrlsInput');
+    const albumUrlPreview = document.getElementById('album-url-preview');
+    if (albumUrlsInput && albumUrlPreview) {
+      albumUrlsInput.addEventListener('input', function() {
+        albumUrlPreview.innerHTML = '';
+        this.value.split('\n').map(u => u.trim())
+          .filter(u => u.startsWith('http') || u.startsWith('/'))
+          .slice(0, 8).forEach(url => {
+            const img = document.createElement('img');
+            img.src = url;
+            img.className = 'w-16 h-16 object-cover rounded-lg border border-slate-200 dark:border-slate-700';
+            img.onerror = () => img.remove();
+            albumUrlPreview.appendChild(img);
+          });
+      });
+    }
+
+    // Size guide URL live preview
+    const sizeGuideUrl = document.getElementById('size-guide-url');
+    const sizeGuideUrlPreview = document.getElementById('size-guide-url-preview');
+    const sizeGuideUrlImg = document.getElementById('size-guide-url-img');
+    if (sizeGuideUrl && sizeGuideUrlPreview && sizeGuideUrlImg) {
+      // Hiện preview ngay nếu đã có giá trị
+      if (sizeGuideUrl.value.trim()) {
+        sizeGuideUrlImg.src = sizeGuideUrl.value.trim();
+        sizeGuideUrlPreview.classList.remove('hidden');
+      }
+      sizeGuideUrl.addEventListener('input', function() {
+        const url = this.value.trim();
+        if (url.startsWith('http') || url.startsWith('/')) {
+          sizeGuideUrlImg.src = url;
+          sizeGuideUrlPreview.classList.remove('hidden');
+          sizeGuideUrlImg.onerror = () => sizeGuideUrlPreview.classList.add('hidden');
+        } else {
+          sizeGuideUrlPreview.classList.add('hidden');
+        }
+      });
+    }
+  });
+
+  // ── Size guide file preview ──
+  function previewSizeGuide(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('size-guide-img-preview').src = e.target.result;
+      document.getElementById('size-guide-file-preview').classList.remove('hidden');
+      document.getElementById('size-guide-url').value = '';
+      document.getElementById('size-guide-url-preview').classList.add('hidden');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearSizeGuide() {
+    document.getElementById('sizeGuideFile').value = '';
+    document.getElementById('size-guide-file-preview').classList.add('hidden');
+    document.getElementById('size-guide-img-preview').src = '';
+  }        img.src = url;
+        img.className = 'w-12 h-12 object-cover rounded border border-slate-200';
+        img.onerror = () => img.remove();
+        container.appendChild(img);
+      });
   }
 </script>
 

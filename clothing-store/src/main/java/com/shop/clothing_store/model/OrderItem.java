@@ -17,6 +17,7 @@ public class OrderItem {
 
     private Integer quantity;
 
+    @jakarta.persistence.Transient
     private BigDecimal totalPrice;
 
     @ManyToOne
@@ -68,7 +69,11 @@ public class OrderItem {
     }
 
     public BigDecimal getTotalPrice() {
-        return totalPrice;
+        if (totalPrice != null) return totalPrice;
+        if (this.price != null && this.quantity != null) {
+            return this.price.multiply(BigDecimal.valueOf(this.quantity));
+        }
+        return BigDecimal.ZERO;
     }
 
     // Không cần setter cho totalPrice, vì tính tự động

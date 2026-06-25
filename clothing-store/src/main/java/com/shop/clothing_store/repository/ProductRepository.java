@@ -81,4 +81,15 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     @Query("SELECT p FROM Product p WHERE p.pricePromotion IS NOT NULL AND p.status = 1 ORDER BY p.createdAt DESC")
     List<Product> findSaleProducts();
 
+    // =========================
+    // Chi tiết sản phẩm — fetch attributes (tránh MultipleBagFetchException)
+    // productImages được load riêng qua ProductImageRepository.findByProductId()
+    // =========================
+    @Query("SELECT p FROM Product p " +
+           "LEFT JOIN FETCH p.category " +
+           "LEFT JOIN FETCH p.brand " +
+           "LEFT JOIN FETCH p.attributes " +
+           "WHERE p.id = :id")
+    java.util.Optional<Product> findByIdWithImages(Integer id);
+
 }

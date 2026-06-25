@@ -79,13 +79,20 @@
                 <span>Tạm tính</span>
                 <span th:text="${order.totalItemsPrice != null ? #numbers.formatDecimal(order.totalItemsPrice, 0, 'COMMA', 0, 'POINT') + ' ₫' : '0 ₫'}">0 ₫</span>
               </div>
-              <div class="flex justify-between text-green-600 dark:text-green-400">
+              <div class="flex justify-between text-green-600 dark:text-green-400"
+                   th:if="${order.discountAmount != null and order.discountAmount.doubleValue() > 0}">
                 <span>Giảm giá</span>
-                <span th:text="${order.discountAmount != null ? '- ' + #numbers.formatDecimal(order.discountAmount, 0, 'COMMA', 0, 'POINT') + ' ₫' : '0 ₫'}">0 ₫</span>
+                <span th:text="'- ' + ${#numbers.formatDecimal(order.discountAmount, 0, 'COMMA', 0, 'POINT') + ' ₫'}">0 ₫</span>
               </div>
-              <div class="flex justify-between text-gray-500 dark:text-slate-400">
+              <div class="flex justify-between text-gray-500 dark:text-slate-400"
+                   th:if="${order.shippingFee != null and order.shippingFee.doubleValue() > 0}">
                 <span>Phí vận chuyển</span>
-                <span th:text="${order.shippingFee != null ? #numbers.formatDecimal(order.shippingFee, 0, 'COMMA', 0, 'POINT') + ' ₫' : '0 ₫'}">0 ₫</span>
+                <span th:text="${#numbers.formatDecimal(order.shippingFee, 0, 'COMMA', 0, 'POINT') + ' ₫'}">0 ₫</span>
+              </div>
+              <div class="flex justify-between text-gray-500 dark:text-slate-400"
+                   th:if="${order.shippingFee == null or order.shippingFee.doubleValue() == 0}">
+                <span>Phí vận chuyển</span>
+                <span class="text-green-600">Miễn phí</span>
               </div>
               <div class="flex justify-between items-center pt-2 border-t border-slate-200 dark:border-slate-700">
                 <span class="font-bold text-gray-900 dark:text-white">Tổng cộng</span>

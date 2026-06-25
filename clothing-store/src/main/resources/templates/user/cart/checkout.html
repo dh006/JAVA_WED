@@ -197,18 +197,38 @@
               </div>
 
               <div class="space-y-4 pt-8 border-t border-gray-200">
+                <!-- Applied coupon badge -->
+                <div th:if="${appliedCoupon != null}"
+                     class="flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+                  <span class="material-symbols-outlined text-green-600 text-[16px]">confirmation_number</span>
+                  <span class="text-[11px] font-bold text-green-700 uppercase" th:text="${appliedCoupon.code}">CODE</span>
+                  <span class="text-[10px] text-green-600 ml-auto">Đã áp dụng</span>
+                </div>
+
                 <div class="flex justify-between text-sm">
                   <span class="text-gray-500">Tạm tính</span>
                   <span th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">0 ₫</span>
                 </div>
+
+                <!-- Giảm giá -->
+                <div th:if="${discount != null and discount > 0}" class="flex justify-between text-sm">
+                  <span class="text-gray-500">Giảm giá</span>
+                  <span class="text-red-500 font-medium"
+                        th:text="'-' + ${#numbers.formatDecimal(discount, 0, 'COMMA', 0, 'POINT') + ' ₫'}">-0 ₫</span>
+                </div>
+
+                <!-- Phí ship -->
                 <div class="flex justify-between text-sm">
                   <span class="text-gray-500">Phí vận chuyển</span>
-                  <span class="text-green-600 font-medium">Miễn phí</span>
+                  <span th:if="${shipFee == 0}" class="text-green-600 font-medium">Miễn phí</span>
+                  <span th:unless="${shipFee == 0}" class="font-medium"
+                        th:text="${#numbers.formatDecimal(shipFee, 0, 'COMMA', 0, 'POINT') + ' ₫'}">30.000 ₫</span>
                 </div>
-                <div class="flex justify-between items-baseline pt-4">
+
+                <div class="flex justify-between items-baseline pt-4 border-t border-gray-200">
                   <span class="text-xs font-bold tracking-widest uppercase">Tổng cộng</span>
                   <span class="text-2xl font-semibold tracking-tighter"
-                        th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">0 ₫</span>
+                        th:text="${#numbers.formatDecimal(grandTotal, 0, 'COMMA', 0, 'POINT') + ' ₫'}">0 ₫</span>
                 </div>
               </div>
 

@@ -286,3 +286,147 @@ textarea.form-input-premium {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+/* =====================================================
+   DARK MODE OVERRIDES — Form / Card pages (create, edit)
+   Áp dụng cho tất cả trang admin dùng bg-white cards
+   ===================================================== */
+
+/* Main content area background */
+.dark main {
+  background-color: var(--bg-primary) !important;
+}
+
+/* Card / panel blocks (bg-white) */
+.dark .bg-white {
+  background-color: var(--card-bg) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Card headings */
+.dark .text-gray-900 {
+  color: var(--text-primary) !important;
+}
+
+/* Labels & secondary text */
+.dark .text-gray-700,
+.dark .text-gray-600 {
+  color: #cbd5e1 !important;
+}
+
+.dark .text-gray-500,
+.dark .text-gray-400 {
+  color: #64748b !important;
+}
+
+/* Borders */
+.dark .border-gray-100,
+.dark .border-gray-200 {
+  border-color: var(--border-color) !important;
+}
+
+/* Inputs, textareas, selects — override Tailwind inline classes */
+.dark input[class*="border-gray"],
+.dark textarea[class*="border-gray"],
+.dark select[class*="border-gray"] {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+.dark input[class*="border-gray"]::placeholder,
+.dark textarea[class*="border-gray"]::placeholder {
+  color: #475569 !important;
+}
+
+.dark input[class*="border-gray"]:focus,
+.dark textarea[class*="border-gray"]:focus,
+.dark select[class*="border-gray"]:focus {
+  border-color: var(--accent-color) !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2) !important;
+  background-color: #1e293b !important;
+}
+
+/* Select bg (light bg-white override) */
+.dark select[class*="bg-white"] {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+/* Select dropdown arrow for dark */
+.dark select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 16px !important;
+  padding-right: 36px !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+/* Upload zone */
+.dark #upload-area,
+.dark #thumb-area {
+  border-color: #334155 !important;
+  background-color: #0f172a !important;
+}
+
+.dark #upload-area:hover,
+.dark #thumb-area:hover {
+  border-color: var(--accent-color) !important;
+  background-color: rgba(99, 102, 241, 0.08) !important;
+}
+
+/* Variant rows */
+.dark .attribute-row {
+  background-color: #0f172a !important;
+  border-color: #1e293b !important;
+}
+
+/* Google SEO preview card */
+.dark .bg-gray-50\/50 {
+  background-color: #0f172a !important;
+}
+
+/* Divider lines */
+.dark .border-t {
+  border-color: var(--border-color) !important;
+}
+
+/* Hover button / cancel button */
+.dark a[class*="bg-white"][class*="text-gray"] {
+  background-color: #1e293b !important;
+  color: #cbd5e1 !important;
+  border-color: #334155 !important;
+}
+
+.dark a[class*="bg-white"][class*="text-gray"]:hover {
+  background-color: #273549 !important;
+}
+
+/* Back button */
+.dark a[class*="hover:bg-gray-200"] {
+  color: #94a3b8 !important;
+}
+.dark a[class*="hover:bg-gray-200"]:hover {
+  background-color: #1e293b !important;
+}
+
+/* Add variant button */
+.dark button[class*="bg-indigo-50"] {
+  background-color: rgba(99, 102, 241, 0.12) !important;
+  border-color: rgba(99, 102, 241, 0.25) !important;
+}
+
+/* File input styling */
+.dark input[type="file"] {
+  color: #94a3b8 !important;
+}
+
+/* Breadcrumb links */
+.dark .text-gray-400 a,
+.dark a[class*="hover:text-gray-600"] {
+  color: #64748b !important;
+}

@@ -1,248 +1,135 @@
 <!doctype html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ATELIER | BST MỚI 2024</title>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Đơn hàng của tôi | ATELIER</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: "Inter", sans-serif; background: #f5f5f5; }
+  </style>
+</head>
+<body class="text-gray-900 antialiased" th:with="user=${session.currentUser}">
+  <div th:replace="fragments/user/navbar :: navbar"></div>
 
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <main class="pt-20 pb-20 max-w-2xl mx-auto px-0 sm:px-4">
 
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
-      rel="stylesheet"
-    />
+    <!-- Sticky header -->
+    <div class="sticky top-16 z-30 bg-white border-b border-gray-100 px-4 py-4 flex items-center gap-3 shadow-sm">
+      <a href="/profile" class="flex items-center justify-center w-9 h-9 rounded-full hover:bg-gray-100 transition-colors">
+        <span class="material-symbols-outlined text-[20px]">arrow_back_ios</span>
+      </a>
+      <div>
+        <h1 class="text-base font-bold">Đơn hàng của tôi</h1>
+        <p class="text-xs text-gray-400">Lịch sử mua sắm tại Atelier</p>
+      </div>
+    </div>
 
-    <style>
-      body {
-        font-family: "Inter", sans-serif;
-        background-color: #f9f9f9;
-      }
-    </style>
-  </head>
+    <!-- Chưa đăng nhập -->
+    <div th:if="${user == null}" class="bg-white mt-3 mx-4 rounded-2xl p-10 text-center shadow-sm">
+      <span class="material-symbols-outlined text-[56px] text-gray-200 block mb-3">lock</span>
+      <p class="font-semibold mb-1">Bạn chưa đăng nhập</p>
+      <p class="text-sm text-gray-400 mb-5">Đăng nhập để xem lịch sử đơn hàng</p>
+      <a href="/login" class="inline-block bg-black text-white px-6 py-3 text-[11px] font-bold uppercase tracking-widest rounded-xl">Đăng nhập</a>
+    </div>
 
-  <body class="bg-surface text-on-surface">
-    <!-- ✅ NAVBAR -->
-    <div th:replace="fragments/user/navbar :: navbar"></div>
+    <div th:if="${user != null}" class="mt-3 space-y-0">
 
-    <!-- Main Content Canvas -->
-    <main class="pt-32 pb-24 px-8 max-w-[1440px] mx-auto min-h-screen">
-      <!-- Header Section: Editorial Spacing -->
-      <header class="mb-20">
-        <h1
-          class="text-[3.5rem] font-semibold tracking-[-0.04em] leading-none mb-4"
-        >
-          Order History
-        </h1>
-        <p class="text-neutral-500 max-w-md font-body leading-relaxed">
-          Review your past acquisitions and track current shipments from The
-          Digital Atelier.
-        </p>
-      </header>
-      <!-- Orders Table/List: Bento-inspired Tonal Layout -->
-      <div class="space-y-4">
-        <!-- Order Item 1 -->
-        <div
-          class="group bg-surface-container-lowest p-8 flex flex-col md:flex-row md:items-center justify-between gap-8 transition-all duration-500 hover:bg-surface-container-high"
-        >
-          <div class="flex flex-col md:flex-row gap-8 md:gap-16">
-            <div>
-              <span
-                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
-                >Order ID</span
-              >
-              <span class="text-lg font-medium tracking-tight">#AT-10294</span>
+      <!-- Empty -->
+      <div th:if="${orders == null or #lists.isEmpty(orders)}"
+           class="bg-white mx-4 rounded-2xl p-12 text-center shadow-sm">
+        <span class="material-symbols-outlined text-[64px] text-gray-200 block mb-3">shopping_bag</span>
+        <p class="font-semibold text-gray-700 mb-1">Chưa có đơn hàng nào</p>
+        <p class="text-sm text-gray-400 mb-6">Khám phá và mua sắm những sản phẩm yêu thích!</p>
+        <a href="/shop" class="inline-block bg-black text-white px-6 py-3 text-[11px] font-bold uppercase tracking-widest rounded-xl hover:bg-zinc-800 transition-colors">
+          Mua sắm ngay
+        </a>
+      </div>
+
+      <!-- Danh sách đơn hàng — kiểu TikTok Shop -->
+      <div th:if="${orders != null and !#lists.isEmpty(orders)}" class="space-y-3 px-0 sm:px-0">
+        <div th:each="order : ${orders}"
+             class="bg-white shadow-sm overflow-hidden">
+
+          <!-- Shop header -->
+          <div class="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-50">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-gray-500">store</span>
+              <span class="text-sm font-bold">ATELIER</span>
             </div>
-            <div>
-              <span
-                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
-                >Date</span
-              >
-              <span class="text-lg font-medium tracking-tight"
-                >Oct 24, 2023</span
-              >
-            </div>
-            <div>
-              <span
-                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
-                >Total Amount</span
-              >
-              <span class="text-lg font-medium tracking-tight">$1,450.00</span>
-            </div>
-            <div>
-              <span
-                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
-                >Status</span
-              >
-              <div class="flex items-center gap-2">
-                <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                <span class="text-xs uppercase tracking-widest font-semibold"
-                  >Delivered</span
-                >
+            <!-- Status badge -->
+            <span th:switch="${order.status}">
+              <span th:case="0" class="text-[10px] font-bold text-orange-500 uppercase tracking-wider">Chờ xác nhận</span>
+              <span th:case="1" class="text-[10px] font-bold text-blue-500 uppercase tracking-wider">Đã xác nhận</span>
+              <span th:case="2" class="text-[10px] font-bold text-purple-500 uppercase tracking-wider flex items-center gap-1">
+                <span class="material-symbols-outlined text-[13px]">local_shipping</span>Đang giao
+              </span>
+              <span th:case="3" class="text-[10px] font-bold text-green-600 uppercase tracking-wider flex items-center gap-1">
+                <span class="material-symbols-outlined text-[13px]">check_circle</span>Đã giao
+              </span>
+              <span th:case="4" class="text-[10px] font-bold text-red-500 uppercase tracking-wider">Đã huỷ</span>
+              <span th:case="*" class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Không rõ</span>
+            </span>
+          </div>
+
+          <!-- Sản phẩm trong đơn — hiện ảnh -->
+          <div class="divide-y divide-gray-50">
+            <div th:each="item : ${order.items}" class="flex gap-3 px-4 py-3">
+              <!-- Ảnh sản phẩm -->
+              <div class="w-[72px] h-[88px] flex-shrink-0 bg-gray-100 overflow-hidden rounded-md">
+                <img th:if="${item.product != null and item.product.thumbnail != null and !item.product.thumbnail.isEmpty()}"
+                     th:src="${item.product.thumbnail.startsWith('http') ? item.product.thumbnail :
+                               (item.product.thumbnail.startsWith('/') ? item.product.thumbnail : '/' + item.product.thumbnail)}"
+                     class="w-full h-full object-cover"
+                     onerror="this.style.display='none'"/>
+                <div th:unless="${item.product != null and item.product.thumbnail != null and !item.product.thumbnail.isEmpty()}"
+                     class="w-full h-full flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[28px] text-gray-300">image</span>
+                </div>
+              </div>
+              <!-- Thông tin -->
+              <div class="flex-1 min-w-0 py-0.5">
+                <p class="text-sm font-medium leading-snug line-clamp-2 mb-1"
+                   th:text="${item.productName}">Tên sản phẩm</p>
+                <p th:if="${item.attribute != null}"
+                   class="text-[11px] text-gray-400 mb-1.5"
+                   th:text="${(item.attribute.color != null ? item.attribute.color : '') +
+                              (item.attribute.color != null and item.attribute.size != null ? ' · ' : '') +
+                              (item.attribute.size != null ? item.attribute.size : '')}"></p>
+                <div class="flex justify-between items-center">
+                  <span class="text-xs text-gray-400">x<span th:text="${item.quantity}">1</span></span>
+                  <span class="text-sm font-bold text-red-500"
+                        th:text="${item.totalPrice != null ? #numbers.formatDecimal(item.totalPrice, 0, 'COMMA', 0, 'POINT') + ' ₫' : ''}"></span>
+                </div>
               </div>
             </div>
           </div>
-          <div class="flex items-center gap-6">
-            <div class="flex -space-x-4">
-              <img
-                class="w-12 h-16 object-cover grayscale hover:grayscale-0 transition-all duration-500"
-                data-alt="High-end minimal tailored jacket"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjv2YWA7teMKfVMBSMev-lLcLyIURodJB2STFZGnLAnfCYdfrG4D1t-P6ygAxbX2vv8cB3UAfqurV1RYJ_LXvlwEQmDsUmiEM_ZZXhGTKfc_GVh7s4q-3Sq59IR_FAHqhVyfQJZiRbX090o4qqFHMBwXssqu8fTCbgEfjPzS3wmNRBrGlMdv3EGVcvSw1dXYpRtbKCmhTxBHwEUWg-mJVRkmSWV1-3EqQPdnIr9VqznQYRbcpkIJjT06IOeP4Y3LxS3TaKjHrFmw"
-              />
-              <img
-                class="w-12 h-16 object-cover grayscale hover:grayscale-0 transition-all duration-500"
-                data-alt="Luxury leather footwear details"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5_ovLkENYjNdupzgEnLDV7Cx9avBd3UnD6dc9tlWXK7oHB8IJg9h40jKX4zpKJ-LnRIy6oLVRrZ0xNfVNRvKPThxYeMZ_0Zt_LsyZie2BPJ1PpjSURe68iY1vj5Z2_PqTZ_NnbF2lsuKN_K_NoQ8Hs2ivrsiLXvhmb6rl0flNX-6tfej7SgqR1omAfBvGYkooPcepar01TBafBMEsEliVzqTXYGpoL9WX4Bt_P2D6MYpBaXDn2wmxz79PYflTq2_TN9dDeXRjZQ"
-              />
-            </div>
-            <button
-              class="px-6 py-3 bg-primary text-on-primary text-[10px] uppercase tracking-[0.15em] font-bold rounded-sm hover:opacity-90 transition-opacity"
-            >
-              View Details
-            </button>
-          </div>
-        </div>
-        <!-- Order Item 2 -->
-        <div
-          class="group bg-surface-container-lowest p-8 flex flex-col md:flex-row md:items-center justify-between gap-8 transition-all duration-500 hover:bg-surface-container-high"
-        >
-          <div class="flex flex-col md:flex-row gap-8 md:gap-16">
+
+          <!-- Footer đơn: tổng + nút -->
+          <div class="px-4 py-3 border-t border-gray-50 flex items-center justify-between gap-3">
             <div>
-              <span
-                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
-                >Order ID</span
-              >
-              <span class="text-lg font-medium tracking-tight">#AT-10312</span>
+              <p class="text-[10px] text-gray-400 mb-0.5"
+                 th:text="${order.createdAt != null ? #temporals.format(order.createdAt, 'dd/MM/yyyy') : ''}"></p>
+              <p class="text-sm font-bold">
+                <span class="text-gray-400 font-normal text-xs">Tổng: </span>
+                <span th:text="${order.grandTotal != null ? #numbers.formatDecimal(order.grandTotal, 0, 'COMMA', 0, 'POINT') + ' ₫' : '--'}"></span>
+              </p>
             </div>
-            <div>
-              <span
-                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
-                >Date</span
-              >
-              <span class="text-lg font-medium tracking-tight"
-                >Nov 12, 2023</span
-              >
-            </div>
-            <div>
-              <span
-                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
-                >Total Amount</span
-              >
-              <span class="text-lg font-medium tracking-tight">$890.00</span>
-            </div>
-            <div>
-              <span
-                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
-                >Status</span
-              >
-              <div class="flex items-center gap-2 text-primary-container">
-                <span
-                  class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"
-                ></span>
-                <span class="text-xs uppercase tracking-widest font-semibold"
-                  >In Transit</span
-                >
-              </div>
-            </div>
-          </div>
-          <div class="flex items-center gap-6">
-            <div class="flex">
-              <img
-                class="w-12 h-16 object-cover grayscale hover:grayscale-0 transition-all duration-500"
-                data-alt="Editorial fashion photography silk scarf"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_wZRhxlUSHQ06R4kcFMLsKV10OnIVtRvgkBHksofZDPjdJC_kkI_1cumx9LFOtFSeWbwdzJIk84gzpM-J5NEs1DsuDDfk7_YTqpSU3fWlNoFCvIbMsJxgnIJiUTHISb7K_Ch1vBYrF44_Rlwti4Eq_hOEFewQoaihQ7OkN-Jc5kPAUprfvismTkg3POE7YA1her3E9PDtuAc_2LaTEVTCkjGHMb0d6dUNAnP-SM__zAuTgiNtdyQLdn4YTu70rNV_bCS-hF_Jag"
-              />
-            </div>
-            <button
-              class="px-6 py-3 bg-primary text-on-primary text-[10px] uppercase tracking-[0.15em] font-bold rounded-sm hover:opacity-90 transition-opacity"
-            >
-              View Details
-            </button>
-          </div>
-        </div>
-        <!-- Order Item 3 -->
-        <div
-          class="group bg-surface-container-lowest p-8 flex flex-col md:flex-row md:items-center justify-between gap-8 transition-all duration-500 hover:bg-surface-container-high"
-        >
-          <div class="flex flex-col md:flex-row gap-8 md:gap-16">
-            <div>
-              <span
-                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
-                >Order ID</span
-              >
-              <span class="text-lg font-medium tracking-tight">#AT-10405</span>
-            </div>
-            <div>
-              <span
-                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
-                >Date</span
-              >
-              <span class="text-lg font-medium tracking-tight"
-                >Dec 01, 2023</span
-              >
-            </div>
-            <div>
-              <span
-                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
-                >Total Amount</span
-              >
-              <span class="text-lg font-medium tracking-tight">$2,100.00</span>
-            </div>
-            <div>
-              <span
-                class="block text-[10px] uppercase tracking-[0.1em] text-neutral-400 mb-2"
-                >Status</span
-              >
-              <div class="flex items-center gap-2 text-outline">
-                <span
-                  class="w-1.5 h-1.5 rounded-full bg-outline-variant"
-                ></span>
-                <span class="text-xs uppercase tracking-widest font-semibold"
-                  >Processing</span
-                >
-              </div>
-            </div>
-          </div>
-          <div class="flex items-center gap-6">
-            <div class="flex -space-x-4">
-              <img
-                class="w-12 h-16 object-cover grayscale hover:grayscale-0 transition-all duration-500"
-                data-alt="Luxury sneakers editorial view"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDa_NKZP6vslGgW2Fw5ORJlQ3iSb_sGAxLYrMnZ3Vbhy7Y3ifSYqho7HMH7WFxaU-Mpj7wgDpDRK6MECXcDfmpo1SjI-eVQyS6D6AR_SmEf7N3InYHYS0KIHxdMZnvQ1foTxedIQ2GAc4PtHeyE_N_Xja7ILMubMj6FWHxrhStfn8ppztQDEjBBFR52e-c7aPgV57mtIYiANnSaGRzOTP8K5E7rlPr-vf3tyf6z1S2yulppR-70W9ECHE4-fbT1een_Etz-w_68w"
-              />
-              <img
-                class="w-12 h-16 object-cover grayscale hover:grayscale-0 transition-all duration-500"
-                data-alt="Minimalist luxury accessory"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSz7TAYsj1jHK1QFmAr4RB3Km9JmjAtVcM6YqRrv-pZ3lcRI89TyNB7l9lZPl-cZ7is2BnO7IjqI96Hmlbulc0pFtK06aRXsfoYu1UHPjc64q1huxcyfT8UvGFBnPO0zaLazgw8E_7VoVdqztcDEo0dKkveMCVul7Ep6hghhPfikMGZGnz5CJVa0IrLkcWtT0A9yNMF9RI_FksJeJ7xVe_jBD_wMDfGM6_XyXYry6tmqKWJ_YUNX7im0BYKSty3dq5RPZknBA8bg"
-              />
-            </div>
-            <button
-              onclick="window.location.href = '/order-detail'"
-              class="px-6 py-3 bg-primary text-on-primary text-[10px] uppercase tracking-[0.15em] font-bold rounded-sm hover:opacity-90 transition-opacity"
-            >
-              View Details
-            </button>
+            <a th:href="@{'/order-detail/' + ${order.id}}"
+               class="flex-shrink-0 px-4 py-2 border border-gray-800 text-[11px] font-bold uppercase tracking-wider text-gray-800 hover:bg-black hover:text-white transition-colors rounded-lg">
+              Xem chi tiết
+            </a>
           </div>
         </div>
       </div>
-      <!-- Pagination/Navigation: Editorial Ghost Button -->
-      <div class="mt-12 flex justify-center">
-        <button
-          class="group flex items-center gap-4 text-[10px] uppercase tracking-[0.2em] font-bold text-neutral-400 hover:text-primary transition-colors"
-        >
-          <span>Show older orders</span>
-          <span
-            class="material-symbols-outlined text-sm transition-transform group-hover:translate-y-1"
-            >keyboard_arrow_down</span
-          >
-        </button>
-      </div>
-    </main>
 
-    <!-- ✅ FOOTER -->
-    <div th:replace="fragments/user/footer :: footer"></div>
-  </body>
+    </div>
+  </main>
+
+  <div th:replace="fragments/user/footer :: footer"></div>
+</body>
 </html>

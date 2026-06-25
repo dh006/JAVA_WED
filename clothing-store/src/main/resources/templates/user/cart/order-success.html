@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đặt hàng thành công | ATELIER</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <style>body { font-family: "Inter", sans-serif; background-color: #f9f9f9; }</style>
+  </head>
+  <body class="bg-gray-50 text-gray-900">
+    <div th:replace="fragments/user/navbar :: navbar"></div>
+
+    <main class="pt-32 pb-24 px-8 md:px-16 max-w-[600px] mx-auto min-h-screen flex flex-col items-center justify-center text-center">
+      <span class="material-symbols-outlined text-green-500 text-[72px] mb-6">check_circle</span>
+
+      <h1 class="text-2xl font-bold tracking-tight uppercase mb-2">Đặt hàng thành công!</h1>
+      <p class="text-sm text-gray-500 mb-4">Cảm ơn bạn đã mua sắm tại ATELIER. Chúng tôi sẽ xử lý đơn hàng trong thời gian sớm nhất.</p>
+
+      <div th:if="${orderCode}" class="bg-white border border-gray-200 rounded-sm px-6 py-4 mb-8">
+        <p class="text-xs text-gray-400 uppercase tracking-widest mb-1">Mã đơn hàng</p>
+        <p class="text-lg font-bold tracking-wider" th:text="${orderCode}">ORD-XXXXXXXX</p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <a th:href="@{/order-history}"
+           class="px-6 py-3 bg-black text-white text-xs font-bold tracking-widest uppercase hover:bg-gray-800 transition-colors">
+          Xem đơn hàng
+        </a>
+        <a th:href="@{/shop}"
+           class="px-6 py-3 border border-gray-300 text-xs font-bold tracking-widest uppercase hover:bg-gray-100 transition-colors">
+          Tiếp tục mua sắm
+        </a>
+      </div>
+    </main>
+
+    <div th:replace="fragments/user/footer :: footer"></div>
+  </body>
+</html>

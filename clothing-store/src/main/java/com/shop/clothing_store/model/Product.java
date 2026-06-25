@@ -16,6 +16,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -73,6 +74,12 @@ public class Product {
 
     @Column(name = "og_image")
     private String ogImage;
+
+    @Column(name = "size_guide_image", columnDefinition = "TEXT")
+    private String sizeGuideImage;
+
+    @Column(name = "hover_image", columnDefinition = "TEXT")
+    private String hoverImage;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
@@ -202,4 +209,10 @@ public class Product {
 
     public String getOgImage() { return ogImage; }
     public void setOgImage(String ogImage) { this.ogImage = ogImage; }
+
+    public String getSizeGuideImage() { return sizeGuideImage; }
+    public void setSizeGuideImage(String sizeGuideImage) { this.sizeGuideImage = sizeGuideImage; }
+
+    public String getHoverImage() { return hoverImage; }
+    public void setHoverImage(String hoverImage) { this.hoverImage = hoverImage; }
 }

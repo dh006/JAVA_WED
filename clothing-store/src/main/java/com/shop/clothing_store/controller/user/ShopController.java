@@ -1,10 +1,15 @@
 package com.shop.clothing_store.controller.user;
 
 import com.shop.clothing_store.model.Product;
+import com.shop.clothing_store.model.ProductImage;
+import com.shop.clothing_store.model.User;
 import com.shop.clothing_store.repository.BrandRepository;
 import com.shop.clothing_store.repository.CategoryRepository;
+import com.shop.clothing_store.repository.OrderRepository;
+import com.shop.clothing_store.repository.ProductImageRepository;
 import com.shop.clothing_store.repository.ProductRepository;
 import com.shop.clothing_store.repository.ReviewRepository;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -27,6 +32,9 @@ public class ShopController {
     private ProductRepository productRepository;
 
     @Autowired
+    private ProductImageRepository productImageRepository;
+
+    @Autowired
     private CategoryRepository categoryRepository;
 
     @Autowired
@@ -34,6 +42,9 @@ public class ShopController {
 
     @Autowired
     private ReviewRepository reviewRepository;
+
+    @Autowired
+    private OrderRepository orderRepository;
 
     private static final int PAGE_SIZE = 30;
 
@@ -74,9 +85,14 @@ public class ShopController {
 
     // ===================== CHI TIẾT SẢN PHẨM =====================
     @GetMapping("/shop/detail/{id}")
-    public String productDetail(@PathVariable Integer id, Model model) {
-        Product product = productRepository.findById(id).orElse(null);
+    public String productDetail(@PathVariable Integer id, Model model, HttpSession session) {
+        // Query 1: attributes + category + brand
+        Product product = productRepository.findByIdWithImages(id).orElse(null);
         if (product == null) return "redirect:/shop";
+
+        // Query 2: productImages — load trực tiếp từ repo, tránh Hibernate session conflict
+        List<ProductImage> images = productImageRepository.findByProductId(id);
+        product.setProductImages(images);
 
         // Sản phẩm liên quan (cùng danh mục)
         List<Product> related = java.util.Collections.emptyList();
@@ -156,6 +172,17 @@ public class ShopController {
         }
         model.addAttribute("colorImages", colorImages);
 
+        // canReview: đã đăng nhập + đã mua thành công + chưa đánh giá (hoặc được cập nhật)
+        User currentUser = (User) session.getAttribute("currentUser");
+        boolean canReview = false;
+        boolean alreadyReviewed = false;
+        if (currentUser != null) {
+            canReview = orderRepository.hasPurchasedProduct(id, currentUser.getId());
+            alreadyReviewed = reviewRepository.existsByProductIdAndUserId(id, currentUser.getId());
+        }
+        model.addAttribute("canReview", canReview);
+        model.addAttribute("alreadyReviewed", alreadyReviewed);
+
         model.addAttribute("activePage", "shop");
         return "user/shop/detail";
     }
@@ -164,6 +191,7 @@ public class ShopController {
     @GetMapping("/sale")
     public String sale(Model model) {
         model.addAttribute("products", productRepository.findSaleProducts());
+        model.addAttribute("categories", categoryRepository.findAll());
         model.addAttribute("activePage", "sale");
         return "user/shop/sale";
     }
@@ -177,6 +205,8 @@ public class ShopController {
         }
         model.addAttribute("products", products);
         model.addAttribute("keyword", keyword);
+        model.addAttribute("categories", categoryRepository.findAll());
+        model.addAttribute("brands", brandRepository.findAll());
         model.addAttribute("activePage", "shop");
         return "user/shop/search";
     }

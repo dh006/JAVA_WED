@@ -30,6 +30,7 @@ public class User {
 
     private String phone;
 
+    @Column(length = 1000)
     private String avatar;
 
     private Integer role;

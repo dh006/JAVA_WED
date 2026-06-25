@@ -30,7 +30,11 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
         return findTopNByOrderByCreatedAtDesc(PageRequest.of(0, n));
     }
 
-    // ✅ Lấy đơn hàng theo user
+    // ✅ Lấy đơn hàng theo user (kèm items + product để tránh lazy load)
+    @Query("SELECT DISTINCT o FROM Order o " +
+           "LEFT JOIN FETCH o.items i " +
+           "LEFT JOIN FETCH i.product " +
+           "WHERE o.user.id = :userId ORDER BY o.createdAt DESC")
     List<Order> findByUserIdOrderByCreatedAtDesc(Integer userId);
 
     // ✅ Lấy đơn hàng theo user + giới hạn
@@ -65,4 +69,16 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     // ✅ Doanh thu tháng này
     @Query("SELECT COALESCE(SUM(o.grandTotal), 0) FROM Order o WHERE MONTH(o.createdAt) = :month AND YEAR(o.createdAt) = :year AND o.status = 3")
     BigDecimal revenueThisMonth(Integer month, Integer year);
+
+    // ✅ Kiểm tra user đã mua sản phẩm thành công (status=3: đã giao)
+    @Query("SELECT COUNT(oi) > 0 FROM OrderItem oi " +
+           "WHERE oi.product.id = :productId AND oi.order.user.id = :userId AND oi.order.status = 3")
+    boolean hasPurchasedProduct(Integer productId, Integer userId);
+
+    // ✅ Load chi tiết đơn hàng kèm items + product (tránh LazyInitializationException)
+    @Query("SELECT DISTINCT o FROM Order o " +
+           "LEFT JOIN FETCH o.items i " +
+           "LEFT JOIN FETCH i.product " +
+           "WHERE o.id = :id")
+    java.util.Optional<Order> findByIdWithItems(Integer id);
 }
